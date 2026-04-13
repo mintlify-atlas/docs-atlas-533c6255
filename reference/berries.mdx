@@ -1,0 +1,300 @@
+---
+title: "Berries API Endpoints — Fruits and Their Effects"
+description: "REST endpoints for Pokémon berries — in-game fruits that restore HP, cure status conditions, enhance stats, or affect natures based on their flavor."
+---
+
+Berries are items in the Pokémon games that grow on plants and can be fed to Pokémon or used during battle. Each berry has a distinct flavor profile — spicy, dry, sweet, bitter, or sour — that interacts with a Pokémon's nature to affect its stat growth in Pokéblocks and Poffins. These endpoints give you full access to berry data including growth times, harvest amounts, firmness categories, and their natural gift move properties.
+
+<Note>
+  All PokéAPI endpoints are read-only and require no authentication. Resources can be looked up by either their numeric ID or their lowercase hyphenated name.
+</Note>
+
+## List berries
+
+Retrieve a paginated list of all berries in the game.
+
+```bash
+GET /api/v2/berry/
+```
+
+### Query parameters
+
+<ParamField query="limit" type="number" default="20">
+  Number of results to return per page. Maximum is 100000.
+</ParamField>
+
+<ParamField query="offset" type="number" default="0">
+  Number of results to skip before returning results. Use with `limit` for pagination.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/berry/?limit=5&offset=0
+```
+
+### Example response
+
+```json
+{
+  "count": 64,
+  "next": "https://pokeapi.co/api/v2/berry/?offset=5&limit=5",
+  "previous": null,
+  "results": [
+    { "name": "cheri", "url": "https://pokeapi.co/api/v2/berry/1/" },
+    { "name": "chesto", "url": "https://pokeapi.co/api/v2/berry/2/" },
+    { "name": "pecha", "url": "https://pokeapi.co/api/v2/berry/3/" },
+    { "name": "rawst", "url": "https://pokeapi.co/api/v2/berry/4/" },
+    { "name": "aspear", "url": "https://pokeapi.co/api/v2/berry/5/" }
+  ]
+}
+```
+
+---
+
+## Get a berry
+
+Retrieve detailed data for a single berry by its name or numeric ID.
+
+```bash
+GET /api/v2/berry/{id}
+```
+
+### Path parameters
+
+<ParamField path="id" type="string | number" required>
+  The berry's name (e.g., `cheri`) or numeric ID (e.g., `1`).
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/berry/cheri
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "name": "cheri",
+  "growth_time": 3,
+  "max_harvest": 5,
+  "natural_gift_power": 60,
+  "size": 20,
+  "smoothness": 25,
+  "soil_dryness": 15,
+  "firmness": {
+    "name": "soft",
+    "url": "https://pokeapi.co/api/v2/berry-firmness/2/"
+  },
+  "flavors": [
+    {
+      "potency": 10,
+      "flavor": {
+        "name": "spicy",
+        "url": "https://pokeapi.co/api/v2/berry-flavor/1/"
+      }
+    }
+  ],
+  "item": {
+    "name": "cheri-berry",
+    "url": "https://pokeapi.co/api/v2/item/126/"
+  },
+  "natural_gift_type": {
+    "name": "fire",
+    "url": "https://pokeapi.co/api/v2/type/10/"
+  }
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="number" required>
+  The berry's numeric identifier.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  The lowercase hyphenated name of the berry (e.g., `cheri`, `oran`, `sitrus`).
+</ResponseField>
+
+<ResponseField name="growth_time" type="number" required>
+  Time it takes for the berry to mature from planted seed to harvestable berry, in hours.
+</ResponseField>
+
+<ResponseField name="max_harvest" type="number" required>
+  The maximum number of berries that can be harvested from a single plant.
+</ResponseField>
+
+<ResponseField name="natural_gift_power" type="number" required>
+  The base power of the move Natural Gift when this berry is held by the user.
+</ResponseField>
+
+<ResponseField name="size" type="number" required>
+  The physical size of the berry in millimeters.
+</ResponseField>
+
+<ResponseField name="smoothness" type="number" required>
+  The smoothness of this berry, used when making Pokéblocks or Poffins.
+</ResponseField>
+
+<ResponseField name="soil_dryness" type="number" required>
+  How much moisture the berry plant draws from the soil per hour while growing.
+</ResponseField>
+
+<ResponseField name="firmness" type="object" required>
+  The firmness category of this berry. Used in Pokéblock and Poffin recipes.
+
+  <Expandable title="properties">
+    <ResponseField name="name" type="string">
+      Firmness level name (e.g., `soft`, `hard`, `very-hard`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full berry-firmness resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="flavors" type="object[]" required>
+  A list of flavor profiles and their potency values for this berry.
+
+  <Expandable title="flavor item properties">
+    <ResponseField name="potency" type="number">
+      Strength of this flavor in the berry, from 0 (absent) to 40 (dominant).
+    </ResponseField>
+    <ResponseField name="flavor" type="object">
+      The flavor resource reference.
+
+      <Expandable title="properties">
+        <ResponseField name="name" type="string">
+          Flavor name: `spicy`, `dry`, `sweet`, `bitter`, or `sour`.
+        </ResponseField>
+        <ResponseField name="url" type="string">
+          URL to the full berry-flavor resource.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="item" type="object" required>
+  The corresponding item resource for this berry (for bag and shop data).
+
+  <Expandable title="properties">
+    <ResponseField name="name" type="string">
+      Item name (e.g., `cheri-berry`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full item resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="natural_gift_type" type="object" required>
+  The elemental type that Natural Gift becomes when this berry is held.
+
+  <Expandable title="properties">
+    <ResponseField name="name" type="string">
+      Type name (e.g., `fire`, `water`, `grass`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full type resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Get berry firmness
+
+Berries are categorized by firmness, which affects how they behave in Pokéblock and Poffin making. Retrieve a firmness category by name or ID.
+
+```bash
+GET /api/v2/berry-firmness/{id}
+```
+
+### Path parameters
+
+<ParamField path="id" type="string | number" required>
+  The firmness name (e.g., `soft`, `hard`, `super-hard`) or numeric ID.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/berry-firmness/soft
+```
+
+### Example response
+
+```json
+{
+  "id": 2,
+  "name": "soft",
+  "berries": [
+    { "name": "cheri", "url": "https://pokeapi.co/api/v2/berry/1/" },
+    { "name": "pecha", "url": "https://pokeapi.co/api/v2/berry/3/" }
+  ],
+  "names": [
+    {
+      "name": "Soft",
+      "language": { "name": "en", "url": "https://pokeapi.co/api/v2/language/9/" }
+    }
+  ]
+}
+```
+
+<Tip>
+  Firmness categories range from `very-soft` through `very-hard`. Use this endpoint to group berries by texture for Poffin and Pokéblock recipes.
+</Tip>
+
+---
+
+## Get berry flavor
+
+Each berry flavor corresponds to one of the five contest condition stats and interacts with Pokémon natures. Retrieve a flavor by name or ID.
+
+```bash
+GET /api/v2/berry-flavor/{id}
+```
+
+### Path parameters
+
+<ParamField path="id" type="string | number" required>
+  The flavor name (`spicy`, `dry`, `sweet`, `bitter`, `sour`) or numeric ID (1–5).
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/berry-flavor/spicy
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "name": "spicy",
+  "berries": [
+    {
+      "potency": 10,
+      "berry": { "name": "cheri", "url": "https://pokeapi.co/api/v2/berry/1/" }
+    }
+  ],
+  "contest_type": {
+    "name": "cool",
+    "url": "https://pokeapi.co/api/v2/contest-type/1/"
+  },
+  "names": [
+    {
+      "name": "Spicy",
+      "language": { "name": "en", "url": "https://pokeapi.co/api/v2/language/9/" }
+    }
+  ]
+}
+```
+
+<Note>
+  Each flavor maps to a contest type: spicy → cool, dry → beauty, sweet → cute, bitter → smart, sour → tough.
+</Note>

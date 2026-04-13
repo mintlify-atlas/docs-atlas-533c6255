@@ -1,0 +1,131 @@
+---
+title: "Machines (TM/HM) API Endpoints"
+description: "REST endpoints for TM and HM machines in PokéAPI. Machines teach moves to Pokémon and vary by game version group — look them up by numeric ID."
+---
+
+Machines are the TM (Technical Machine) and HM (Hidden Machine) items found throughout the Pokémon games. Each machine teaches a specific move to compatible Pokémon. Because the same TM number can correspond to different moves across different game generations — TM01 is different in Generation I than it is in Generation VI, for example — every machine record in PokéAPI is tied to a specific version group. Unlike most PokéAPI resources, machines can only be looked up by integer ID; there is no name-based lookup.
+
+<Note>
+  All endpoints are read-only and require no authentication. Responses are JSON. See [Pagination](/reference/pagination) for list endpoint usage.
+</Note>
+
+<Warning>
+  Machines can only be queried by numeric ID. Name-based lookups are not supported for this resource. Use `GET /api/v2/machine/` to discover available IDs.
+</Warning>
+
+---
+
+## GET /api/v2/machine/\{id\}
+
+Returns a single machine record, including the item that represents it (e.g., `tm01`), the move it teaches, and the version group it belongs to.
+
+### Path parameters
+
+<ParamField path="id" type="integer" required>
+  The numeric ID of the machine. Unlike other PokéAPI resources, machines do not support name-based lookup. For example, `1`.
+</ParamField>
+
+### Query parameters
+
+<ParamField query="limit" type="integer" default="20">
+  Number of results to return per page when calling the list endpoint (`GET /api/v2/machine/`).
+</ParamField>
+
+<ParamField query="offset" type="integer" default="0">
+  Zero-based index of the first result to return when calling the list endpoint.
+</ParamField>
+
+### Example request
+
+<CodeGroup>
+
+```bash cURL
+curl https://pokeapi.co/api/v2/machine/1
+```
+
+```javascript JavaScript
+const response = await fetch('https://pokeapi.co/api/v2/machine/1');
+const machine = await response.json();
+console.log(machine.item.name, machine.move.name, machine.version_group.name);
+```
+
+</CodeGroup>
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "item": {
+    "name": "tm01",
+    "url": "https://pokeapi.co/api/v2/item/305/"
+  },
+  "move": {
+    "name": "mega-punch",
+    "url": "https://pokeapi.co/api/v2/move/5/"
+  },
+  "version_group": {
+    "name": "red-blue",
+    "url": "https://pokeapi.co/api/v2/version-group/1/"
+  }
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="integer" required>
+  The numeric identifier for this machine record.
+</ResponseField>
+
+<ResponseField name="item" type="object" required>
+  Named API resource reference for the item that represents this machine (e.g., `tm01`, `hm04`). Follow the `url` to retrieve full item data including the sprite and flavor text.
+
+  <Expandable title="item properties">
+    <ResponseField name="name" type="string">
+      The lowercase name of the TM or HM item (e.g., `tm01`, `hm04`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full item resource for this machine.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="move" type="object" required>
+  Named API resource reference for the move this machine teaches.
+
+  <Expandable title="move properties">
+    <ResponseField name="name" type="string">
+      The lowercase, hyphen-separated name of the move (e.g., `mega-punch`, `surf`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full move resource, which includes power, accuracy, PP, and effect text.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="version_group" type="object" required>
+  Named API resource reference for the version group in which this machine exists. Because TM and HM assignments change between generations, the same machine number may teach a different move in another version group.
+
+  <Expandable title="version_group properties">
+    <ResponseField name="name" type="string">
+      The lowercase, hyphen-separated name of the version group (e.g., `red-blue`, `sword-shield`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full version-group resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## GET /api/v2/machine/
+
+Returns a paginated list of all machine records. Use `limit` and `offset` to page through results.
+
+```bash
+curl "https://pokeapi.co/api/v2/machine/?limit=20&offset=0"
+```
+
+<Tip>
+  To find the machine ID for a specific TM in a specific game, page through this list and filter by `version_group.name`. You can also look at the `machines` array on a move resource — each entry links directly to the machine record and includes the version group.
+</Tip>

@@ -1,0 +1,304 @@
+---
+title: "Contest Types and Effects — PokéAPI Reference"
+description: "REST endpoints for Pokémon contest types, contest effects, and super contest effects — the categories and move rankings used in Pokémon contest competitions."
+---
+
+Pokémon contests are side competitions introduced in Generation III where Pokémon are judged on attributes like coolness, beauty, cuteness, smartness, and toughness rather than battle strength. Each move used in a contest has an appeal value that raises the performer's score and a jam value that disrupts opponents. Super contests, introduced in Generation IV, use a simplified single-number appeal score. These endpoints expose the contest categories, move effects, and their localized descriptions.
+
+<Note>
+  Contest data applies specifically to mainline games from Generation III (Ruby/Sapphire) onward. Not all moves have contest effect data.
+</Note>
+
+## Get a contest type
+
+Contest types define the five categories used to judge Pokémon in competitions. Retrieve a contest type by name or numeric ID.
+
+```bash
+GET /api/v2/contest-type/{id}
+```
+
+### Path parameters
+
+<ParamField path="id" type="string | number" required>
+  The contest type name (`cool`, `beauty`, `cute`, `smart`, `tough`) or its numeric ID (1–5).
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/contest-type/cool
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "name": "cool",
+  "berry_flavor": {
+    "name": "spicy",
+    "url": "https://pokeapi.co/api/v2/berry-flavor/1/"
+  },
+  "names": [
+    {
+      "name": "Cool",
+      "color": "Red",
+      "language": {
+        "name": "en",
+        "url": "https://pokeapi.co/api/v2/language/9/"
+      }
+    }
+  ]
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="number" required>
+  Numeric identifier for this contest type.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  The contest type name: `cool`, `beauty`, `cute`, `smart`, or `tough`.
+</ResponseField>
+
+<ResponseField name="berry_flavor" type="object" required>
+  The berry flavor that corresponds to this contest type.
+
+  <Expandable title="properties">
+    <ResponseField name="name" type="string">
+      Flavor name (e.g., `spicy` for cool, `dry` for beauty).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full berry-flavor resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="names" type="object[]" required>
+  Localized display names and associated colors for this contest type.
+
+  <Expandable title="name item properties">
+    <ResponseField name="name" type="string">
+      Localized display name of the contest type.
+    </ResponseField>
+    <ResponseField name="color" type="string">
+      The color associated with this contest type in-game (e.g., `Red`, `Blue`).
+    </ResponseField>
+    <ResponseField name="language" type="object">
+      Reference to the language resource for this name entry.
+
+      <Expandable title="properties">
+        <ResponseField name="name" type="string">
+          Language code (e.g., `en`, `ja`, `fr`).
+        </ResponseField>
+        <ResponseField name="url" type="string">
+          URL to the full language resource.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Tip>
+  Each contest type maps to a berry flavor and a stat: cool ↔ spicy ↔ Attack, beauty ↔ dry ↔ Special Attack, cute ↔ sweet ↔ Speed, smart ↔ bitter ↔ Special Defense, tough ↔ sour ↔ Defense.
+</Tip>
+
+---
+
+## Get a contest effect
+
+Contest effects describe how a move performs during a contest — its appeal score (how much it impresses the judges) and its jam score (how much it disrupts rival Pokémon's appeals).
+
+```bash
+GET /api/v2/contest-effect/{id}
+```
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the contest effect.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/contest-effect/1
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "appeal": 4,
+  "jam": 0,
+  "effect_entries": [
+    {
+      "effect": "Gives a high number of appeal points wth no other effects.",
+      "language": {
+        "name": "en",
+        "url": "https://pokeapi.co/api/v2/language/9/"
+      }
+    }
+  ],
+  "flavor_text_entries": [
+    {
+      "flavor_text": "A highly appealing move.",
+      "language": {
+        "name": "en",
+        "url": "https://pokeapi.co/api/v2/language/9/"
+      }
+    }
+  ]
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="number" required>
+  Numeric identifier for this contest effect.
+</ResponseField>
+
+<ResponseField name="appeal" type="number" required>
+  The base number of hearts the user of this move gains during a contest turn.
+</ResponseField>
+
+<ResponseField name="jam" type="number" required>
+  The number of hearts the user causes rival contestants to lose during a contest turn.
+</ResponseField>
+
+<ResponseField name="effect_entries" type="object[]" required>
+  Localized technical descriptions of what this effect does.
+
+  <Expandable title="effect entry properties">
+    <ResponseField name="effect" type="string">
+      Full description of the contest effect behavior.
+    </ResponseField>
+    <ResponseField name="language" type="object">
+      Language reference for this entry.
+
+      <Expandable title="properties">
+        <ResponseField name="name" type="string">
+          Language code (e.g., `en`).
+        </ResponseField>
+        <ResponseField name="url" type="string">
+          URL to the full language resource.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="flavor_text_entries" type="object[]" required>
+  Short in-game flavor text descriptions, localized per language.
+
+  <Expandable title="flavor text entry properties">
+    <ResponseField name="flavor_text" type="string">
+      Short descriptive text as shown in the game UI.
+    </ResponseField>
+    <ResponseField name="language" type="object">
+      Language reference for this entry.
+
+      <Expandable title="properties">
+        <ResponseField name="name" type="string">
+          Language code (e.g., `en`, `ja`).
+        </ResponseField>
+        <ResponseField name="url" type="string">
+          URL to the full language resource.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Get a super contest effect
+
+Super contest effects were introduced in Generation IV (Diamond/Pearl) and use a simplified single appeal score. Each effect can apply to multiple moves.
+
+```bash
+GET /api/v2/super-contest-effect/{id}
+```
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the super contest effect.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/super-contest-effect/1
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "appeal": 2,
+  "flavor_text_entries": [
+    {
+      "flavor_text": "Enables the user to perform first in the next turn.",
+      "language": {
+        "name": "en",
+        "url": "https://pokeapi.co/api/v2/language/9/"
+      }
+    }
+  ],
+  "moves": [
+    {
+      "name": "agility",
+      "url": "https://pokeapi.co/api/v2/move/97/"
+    }
+  ]
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="number" required>
+  Numeric identifier for this super contest effect.
+</ResponseField>
+
+<ResponseField name="appeal" type="number" required>
+  The number of hearts gained by the user of this move in a super contest.
+</ResponseField>
+
+<ResponseField name="flavor_text_entries" type="object[]" required>
+  Localized flavor text descriptions of the super contest effect.
+
+  <Expandable title="flavor text entry properties">
+    <ResponseField name="flavor_text" type="string">
+      Short descriptive text for this super contest effect.
+    </ResponseField>
+    <ResponseField name="language" type="object">
+      Language reference for this entry.
+
+      <Expandable title="properties">
+        <ResponseField name="name" type="string">
+          Language code.
+        </ResponseField>
+        <ResponseField name="url" type="string">
+          URL to the full language resource.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="moves" type="object[]" required>
+  All moves that produce this super contest effect.
+
+  <Expandable title="move item properties">
+    <ResponseField name="name" type="string">
+      Move name (e.g., `agility`, `swift`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full move resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>

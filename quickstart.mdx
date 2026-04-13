@@ -1,80 +1,179 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Make your first PokéAPI request in minutes. No account, API key, or setup required — just send an HTTP request and get Pokémon data back as JSON."
 ---
 
-## Get started in three steps
+PokéAPI requires no authentication and no account. Every endpoint is publicly accessible over HTTPS. The examples below show how to fetch a Pokémon by name, by ID, and how to page through a list of resources.
 
-Get your documentation site running locally and make your first customization.
+<Note>
+  All requests go to `https://pokeapi.co/api/v2/`. Responses are JSON. There is no authentication required.
+</Note>
 
-### Step 1: Set up your local environment
+## Fetch your first Pokémon
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<Steps>
+  <Step title="Fetch a Pokémon by name">
+    Request Pikachu's data using its name. The response includes base stats, types, abilities, moves, and sprites.
 
-### Step 2: Deploy your changes
+    <CodeGroup>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ```bash curl
+    curl https://pokeapi.co/api/v2/pokemon/pikachu
+    ```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    ```javascript JavaScript
+    const response = await fetch('https://pokeapi.co/api/v2/pokemon/pikachu');
+    const pikachu = await response.json();
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    console.log(pikachu.name);        // "pikachu"
+    console.log(pikachu.base_experience); // 112
+    console.log(pikachu.types[0].type.name); // "electric"
+    ```
 
-### Step 3: Go live
+    ```python Python
+    import requests
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    response = requests.get('https://pokeapi.co/api/v2/pokemon/pikachu')
+    pikachu = response.json()
+
+    print(pikachu['name'])                    # pikachu
+    print(pikachu['base_experience'])          # 112
+    print(pikachu['types'][0]['type']['name']) # electric
+    ```
+
+    </CodeGroup>
+
+    The response body looks like this (abbreviated):
+
+    ```json
+    {
+      "id": 25,
+      "name": "pikachu",
+      "base_experience": 112,
+      "height": 4,
+      "weight": 60,
+      "types": [
+        {
+          "slot": 1,
+          "type": {
+            "name": "electric",
+            "url": "https://pokeapi.co/api/v2/type/13/"
+          }
+        }
+      ],
+      "stats": [
+        { "base_stat": 35, "effort": 0, "stat": { "name": "hp" } },
+        { "base_stat": 55, "effort": 0, "stat": { "name": "attack" } },
+        { "base_stat": 40, "effort": 0, "stat": { "name": "defense" } },
+        { "base_stat": 50, "effort": 0, "stat": { "name": "special-attack" } },
+        { "base_stat": 50, "effort": 0, "stat": { "name": "special-defense" } },
+        { "base_stat": 90, "effort": 2, "stat": { "name": "speed" } }
+      ],
+      "sprites": {
+        "front_default": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png"
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Look up by National Pokédex ID">
+    Every Pokémon has a numeric ID. Pikachu's National Pokédex number is 25. You can use the ID or the name interchangeably.
+
+    <CodeGroup>
+
+    ```bash curl
+    curl https://pokeapi.co/api/v2/pokemon/25
+    ```
+
+    ```javascript JavaScript
+    const response = await fetch('https://pokeapi.co/api/v2/pokemon/25');
+    const pikachu = await response.json();
+
+    console.log(pikachu.name); // "pikachu"
+    ```
+
+    ```python Python
+    import requests
+
+    response = requests.get('https://pokeapi.co/api/v2/pokemon/25')
+    pikachu = response.json()
+
+    print(pikachu['name'])  # pikachu
+    ```
+
+    </CodeGroup>
+  </Step>
+
+  <Step title="List resources with pagination">
+    List endpoints return paginated results. Use the `limit` and `offset` query parameters to page through them. The response includes `count`, `next`, and `previous` links.
+
+    <CodeGroup>
+
+    ```bash curl
+    curl "https://pokeapi.co/api/v2/pokemon?limit=20&offset=0"
+    ```
+
+    ```javascript JavaScript
+    const response = await fetch(
+      'https://pokeapi.co/api/v2/pokemon?limit=20&offset=0'
+    );
+    const data = await response.json();
+
+    console.log(data.count);           // total number of Pokémon
+    console.log(data.results[0].name); // "bulbasaur"
+    console.log(data.next);            // URL to the next page
+    ```
+
+    ```python Python
+    import requests
+
+    response = requests.get(
+        'https://pokeapi.co/api/v2/pokemon',
+        params={'limit': 20, 'offset': 0}
+    )
+    data = response.json()
+
+    print(data['count'])              # total number of Pokémon
+    print(data['results'][0]['name']) # bulbasaur
+    print(data['next'])               # URL to the next page
+    ```
+
+    </CodeGroup>
+
+    The response body looks like this (abbreviated):
+
+    ```json
+    {
+      "count": 1302,
+      "next": "https://pokeapi.co/api/v2/pokemon?limit=20&offset=20",
+      "previous": null,
+      "results": [
+        { "name": "bulbasaur", "url": "https://pokeapi.co/api/v2/pokemon/1/" },
+        { "name": "ivysaur",   "url": "https://pokeapi.co/api/v2/pokemon/2/" },
+        { "name": "venusaur",  "url": "https://pokeapi.co/api/v2/pokemon/3/" }
+      ]
+    }
+    ```
+
+    <Tip>
+      Each item in `results` includes a `url` you can follow to fetch the full resource. This lets you paginate the list first, then fetch only the records you need.
+    </Tip>
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="API reference" icon="code" href="/reference/overview">
+    Explore all available endpoints — Pokémon, moves, items, evolution, and more.
+  </Card>
+  <Card title="GraphQL beta" icon="diagram-project" href="/graphql">
+    Fetch exactly the fields you need with the Hasura-powered GraphQL endpoint.
+  </Card>
+  <Card title="Client libraries" icon="cube" href="/guides/wrappers">
+    Use an official wrapper in Node.js, Python, Java, Go, and other languages.
+  </Card>
+  <Card title="Fair use policy" icon="shield-check" href="/guides/fairuse">
+    Guidelines for keeping PokéAPI free and available for everyone.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

@@ -1,0 +1,465 @@
+---
+title: "Locations and Regions API Endpoints"
+description: "REST endpoints for in-game Pokémon locations, regions, location areas, Pal Park areas, and Pokédex associations — everything about the game world's geography."
+---
+
+The Pokémon world is divided into regions, each containing cities, routes, dungeons, and other distinct places. These endpoints allow you to retrieve the full geography of the Pokémon games: top-level regions like Kanto and Hoenn, individual locations like Pallet Town or Mt. Moon, specific areas within those locations with their own encounter tables, and Pal Park areas from Generation IV. Each location tracks which games it appears in and what Pokémon can be encountered there.
+
+<Note>
+  Location and encounter data varies by game. Always check `game_indices` and `pokemon_encounters` for the specific version you're targeting.
+</Note>
+
+## Get a location
+
+Retrieve data for a single in-game location — a city, route, cave, or other named place — by name or numeric ID.
+
+```bash
+GET /api/v2/location/{id}
+```
+
+### Path parameters
+
+<ParamField path="id" type="string | number" required>
+  The location's hyphenated name (e.g., `pallet-town`, `mt-moon`) or numeric ID.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/location/pallet-town
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "name": "pallet-town",
+  "region": {
+    "name": "kanto",
+    "url": "https://pokeapi.co/api/v2/region/1/"
+  },
+  "names": [
+    {
+      "name": "Pallet Town",
+      "language": {
+        "name": "en",
+        "url": "https://pokeapi.co/api/v2/language/9/"
+      }
+    }
+  ],
+  "game_indices": [
+    {
+      "game_index": 1,
+      "generation": {
+        "name": "generation-i",
+        "url": "https://pokeapi.co/api/v2/generation/1/"
+      }
+    }
+  ],
+  "areas": [
+    {
+      "name": "pallet-town-area",
+      "url": "https://pokeapi.co/api/v2/location-area/285/"
+    }
+  ]
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="number" required>
+  Numeric identifier for this location.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Hyphenated internal name of the location (e.g., `pallet-town`, `viridian-city`).
+</ResponseField>
+
+<ResponseField name="region" type="object" required>
+  The region this location belongs to.
+
+  <Expandable title="properties">
+    <ResponseField name="name" type="string">
+      Region name (e.g., `kanto`, `johto`, `hoenn`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full region resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="names" type="object[]" required>
+  Localized display names for this location.
+
+  <Expandable title="name item properties">
+    <ResponseField name="name" type="string">
+      Localized location name as it appears in the game (e.g., `Pallet Town`).
+    </ResponseField>
+    <ResponseField name="language" type="object">
+      Language reference for this name entry.
+
+      <Expandable title="properties">
+        <ResponseField name="name" type="string">
+          Language code (e.g., `en`, `ja`, `fr`).
+        </ResponseField>
+        <ResponseField name="url" type="string">
+          URL to the full language resource.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="game_indices" type="object[]" required>
+  The internal index numbers for this location in each game generation.
+
+  <Expandable title="game index item properties">
+    <ResponseField name="game_index" type="number">
+      The index number used for this location in the referenced generation.
+    </ResponseField>
+    <ResponseField name="generation" type="object">
+      The generation this index applies to.
+
+      <Expandable title="properties">
+        <ResponseField name="name" type="string">
+          Generation name (e.g., `generation-i`).
+        </ResponseField>
+        <ResponseField name="url" type="string">
+          URL to the full generation resource.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="areas" type="object[]" required>
+  Sub-areas within this location. Each area has its own encounter table.
+
+  <Expandable title="area item properties">
+    <ResponseField name="name" type="string">
+      Area name (e.g., `pallet-town-area`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full location-area resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Get a location area
+
+Location areas are subdivisions of a location, each with their own Pokémon encounter tables and encounter method rates. For example, "Mt. Moon" is a location, and "Mt. Moon 1F" is a location area.
+
+```bash
+GET /api/v2/location-area/{id}
+```
+
+### Path parameters
+
+<ParamField path="id" type="string | number" required>
+  The location area's hyphenated name (e.g., `mt-moon-area`) or numeric ID.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/location-area/1
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "name": "canalave-city-area",
+  "game_index": 1,
+  "encounter_method_rates": [
+    {
+      "encounter_method": {
+        "name": "walk",
+        "url": "https://pokeapi.co/api/v2/encounter-method/1/"
+      },
+      "version_details": [
+        {
+          "rate": 10,
+          "version": {
+            "name": "diamond",
+            "url": "https://pokeapi.co/api/v2/version/12/"
+          }
+        }
+      ]
+    }
+  ],
+  "location": {
+    "name": "canalave-city",
+    "url": "https://pokeapi.co/api/v2/location/1/"
+  },
+  "names": [
+    {
+      "name": "Canalave City",
+      "language": {
+        "name": "en",
+        "url": "https://pokeapi.co/api/v2/language/9/"
+      }
+    }
+  ],
+  "pokemon_encounters": [
+    {
+      "pokemon": {
+        "name": "tentacool",
+        "url": "https://pokeapi.co/api/v2/pokemon/72/"
+      },
+      "version_details": [
+        {
+          "version": {
+            "name": "diamond",
+            "url": "https://pokeapi.co/api/v2/version/12/"
+          },
+          "max_chance": 60,
+          "encounter_details": [
+            {
+              "min_level": 20,
+              "max_level": 30,
+              "condition_values": [],
+              "chance": 60,
+              "method": {
+                "name": "surf",
+                "url": "https://pokeapi.co/api/v2/encounter-method/5/"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="number" required>
+  Numeric identifier for this location area.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Hyphenated internal name of the area.
+</ResponseField>
+
+<ResponseField name="game_index" type="number" required>
+  The index number used to reference this area internally in the game data.
+</ResponseField>
+
+<ResponseField name="encounter_method_rates" type="object[]" required>
+  The rates at which different encounter methods (walking, surfing, fishing) trigger in this area, per game version.
+
+  <Expandable title="encounter method rate properties">
+    <ResponseField name="encounter_method" type="object">
+      The method of encounter (e.g., walk, surf, old-rod).
+
+      <Expandable title="properties">
+        <ResponseField name="name" type="string">
+          Method name (e.g., `walk`, `surf`, `rock-smash`).
+        </ResponseField>
+        <ResponseField name="url" type="string">
+          URL to the full encounter-method resource.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    <ResponseField name="version_details" type="object[]">
+      Per-version encounter rate data.
+
+      <Expandable title="properties">
+        <ResponseField name="rate" type="number">
+          Encounter rate for this method in the referenced version.
+        </ResponseField>
+        <ResponseField name="version" type="object">
+          Game version reference.
+
+          <Expandable title="properties">
+            <ResponseField name="name" type="string">
+              Version name (e.g., `diamond`, `firered`).
+            </ResponseField>
+            <ResponseField name="url" type="string">
+              URL to the full version resource.
+            </ResponseField>
+          </Expandable>
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="location" type="object" required>
+  The parent location this area belongs to.
+
+  <Expandable title="properties">
+    <ResponseField name="name" type="string">
+      Parent location name.
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full location resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="names" type="object[]" required>
+  Localized display names for this area.
+
+  <Expandable title="name item properties">
+    <ResponseField name="name" type="string">
+      Localized area name.
+    </ResponseField>
+    <ResponseField name="language" type="object">
+      Language reference for this entry.
+
+      <Expandable title="properties">
+        <ResponseField name="name" type="string">Language code.</ResponseField>
+        <ResponseField name="url" type="string">URL to language resource.</ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="pokemon_encounters" type="object[]" required>
+  All Pokémon that can be encountered in this area, with per-version encounter details.
+
+  <Expandable title="pokemon encounter item properties">
+    <ResponseField name="pokemon" type="object">
+      Reference to the Pokémon species.
+
+      <Expandable title="properties">
+        <ResponseField name="name" type="string">Pokémon name (e.g., `tentacool`).</ResponseField>
+        <ResponseField name="url" type="string">URL to the Pokémon resource.</ResponseField>
+      </Expandable>
+    </ResponseField>
+    <ResponseField name="version_details" type="object[]">
+      Per-version encounter chance and level range data.
+
+      <Expandable title="properties">
+        <ResponseField name="version" type="object">
+          Game version this encounter data applies to.
+        </ResponseField>
+        <ResponseField name="max_chance" type="number">
+          The combined encounter chance across all methods in this version.
+        </ResponseField>
+        <ResponseField name="encounter_details" type="object[]">
+          Detailed encounter slots with level ranges, method, and chance.
+
+          <Expandable title="encounter detail properties">
+            <ResponseField name="min_level" type="number">Minimum encounter level.</ResponseField>
+            <ResponseField name="max_level" type="number">Maximum encounter level.</ResponseField>
+            <ResponseField name="chance" type="number">Probability of this encounter slot triggering, out of 100.</ResponseField>
+            <ResponseField name="method" type="object">Encounter method for this slot (walk, surf, etc.).</ResponseField>
+            <ResponseField name="condition_values" type="object[]">Any special conditions required (e.g., time of day, season).</ResponseField>
+          </Expandable>
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Get a region
+
+Regions are the large geographic areas that span an entire game, like Kanto or Sinnoh. Each region contains multiple locations and is tied to a specific generation.
+
+```bash
+GET /api/v2/region/{id}
+```
+
+### Path parameters
+
+<ParamField path="id" type="string | number" required>
+  The region name (e.g., `kanto`, `johto`, `hoenn`) or numeric ID.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/region/kanto
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "name": "kanto",
+  "locations": [
+    { "name": "pallet-town", "url": "https://pokeapi.co/api/v2/location/1/" }
+  ],
+  "main_generation": {
+    "name": "generation-i",
+    "url": "https://pokeapi.co/api/v2/generation/1/"
+  },
+  "names": [
+    {
+      "name": "Kanto",
+      "language": { "name": "en", "url": "https://pokeapi.co/api/v2/language/9/" }
+    }
+  ],
+  "pokedexes": [
+    { "name": "kanto", "url": "https://pokeapi.co/api/v2/pokedex/2/" }
+  ],
+  "version_groups": [
+    { "name": "red-blue", "url": "https://pokeapi.co/api/v2/version-group/1/" }
+  ]
+}
+```
+
+---
+
+## Get a Pal Park area
+
+Pal Park is a location in Generation IV (Diamond/Pearl/Platinum) where Pokémon from older games can be migrated. It is divided into themed areas, each holding different Pokémon.
+
+```bash
+GET /api/v2/pal-park-area/{id}
+```
+
+### Path parameters
+
+<ParamField path="id" type="string | number" required>
+  The Pal Park area name (e.g., `forest`, `field`, `mountain`, `lake`, `sea`) or numeric ID (1–5).
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/pal-park-area/forest
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "name": "forest",
+  "names": [
+    {
+      "name": "Forest",
+      "language": {
+        "name": "en",
+        "url": "https://pokeapi.co/api/v2/language/9/"
+      }
+    }
+  ],
+  "pokemon_encounters": [
+    {
+      "base_score": 30,
+      "rate": 50,
+      "pokemon_species": {
+        "name": "caterpie",
+        "url": "https://pokeapi.co/api/v2/pokemon-species/10/"
+      }
+    }
+  ]
+}
+```
+
+<Tip>
+  Use `base_score` and `rate` from Pal Park encounters to understand which Pokémon are easier to catch (higher rate) and reward more points (higher base score) when migrating from GBA games.
+</Tip>

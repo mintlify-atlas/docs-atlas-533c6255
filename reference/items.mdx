@@ -1,0 +1,271 @@
+---
+title: "Items API Endpoints — In-Game Objects and Equipment"
+description: "REST endpoints for Pokémon game items — healing items, held items, Poké Balls, and key items. Covers categories, attributes, fling effects, and bag pockets."
+---
+
+Items in the Pokémon games cover everything a player can obtain and use — healing consumables, held items that affect battles, Poké Balls for catching Pokémon, and key items that progress the story. PokéAPI provides endpoints for individual items as well as the supporting resources that organize them: categories such as `standard-balls` or `medicine`, attributes such as `holdable` or `consumable`, the effect a held item has when flung at an opponent, and the bag pockets that group items together in-game. Every item can be retrieved by lowercase hyphenated name (e.g., `master-ball`) or by numeric ID.
+
+<Note>
+  All endpoints are read-only and require no authentication. Responses are JSON. See [Pagination](/reference/pagination) for list endpoint usage.
+</Note>
+
+---
+
+## GET /api/v2/item/\{id\}
+
+Returns full data for a single item, including its cost, fling power and effect, category, attributes, effect text, flavor text, sprite, and which Pokémon can hold it.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  Lowercase hyphenated name or numeric ID of the item. For example, `master-ball` or `1`.
+</ParamField>
+
+### Query parameters
+
+<ParamField query="limit" type="integer" default="20">
+  Number of results to return per page when calling the list endpoint (`GET /api/v2/item/`).
+</ParamField>
+
+<ParamField query="offset" type="integer" default="0">
+  Zero-based index of the first result to return when calling the list endpoint.
+</ParamField>
+
+### Example request
+
+<CodeGroup>
+
+```bash cURL
+curl https://pokeapi.co/api/v2/item/master-ball
+```
+
+```javascript JavaScript
+const response = await fetch('https://pokeapi.co/api/v2/item/master-ball');
+const item = await response.json();
+console.log(item.name, item.cost, item.effect_entries[0]?.short_effect);
+```
+
+</CodeGroup>
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "name": "master-ball",
+  "cost": 0,
+  "fling_power": 30,
+  "fling_effect": null,
+  "attributes": [
+    { "name": "countable", "url": "https://pokeapi.co/api/v2/item-attribute/1/" },
+    { "name": "holdable", "url": "https://pokeapi.co/api/v2/item-attribute/5/" }
+  ],
+  "category": { "name": "standard-balls", "url": "https://pokeapi.co/api/v2/item-category/34/" },
+  "effect_entries": [
+    {
+      "effect": "Used in battle\n:   Catches a wild Pokémon without fail.\n\nIf used in a trainer battle, nothing happens and the ball is lost.",
+      "short_effect": "Catches a wild Pokémon every time.",
+      "language": { "name": "en", "url": "https://pokeapi.co/api/v2/language/9/" }
+    }
+  ],
+  "flavor_text_entries": [
+    {
+      "text": "The best BALL that\ncatches any wild\nPOKéMON without fail.",
+      "version_group": { "name": "ruby-sapphire", "url": "https://pokeapi.co/api/v2/version-group/5/" },
+      "language": { "name": "en", "url": "https://pokeapi.co/api/v2/language/9/" }
+    }
+  ],
+  "game_indices": [
+    { "game_index": 1, "generation": { "name": "generation-iii", "url": "https://pokeapi.co/api/v2/generation/3/" } }
+  ],
+  "names": [
+    { "name": "Master Ball", "language": { "name": "en", "url": "https://pokeapi.co/api/v2/language/9/" } }
+  ],
+  "sprites": {
+    "default": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/master-ball.png"
+  },
+  "held_by_pokemon": [],
+  "baby_trigger_for": null
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="integer" required>
+  The numeric identifier for this item.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  The lowercase, hyphen-separated name of this item.
+</ResponseField>
+
+<ResponseField name="cost" type="integer">
+  The price of this item in Pokémon Dollars when sold in a shop. `0` indicates the item cannot be purchased.
+</ResponseField>
+
+<ResponseField name="fling_power" type="integer | null">
+  The power of the move Fling when used with this item. `null` if the item cannot be flung.
+</ResponseField>
+
+<ResponseField name="fling_effect" type="object | null">
+  Named API resource reference describing the effect of Fling when used with this item. `null` if there is no special effect.
+</ResponseField>
+
+<ResponseField name="attributes" type="array">
+  A list of attributes describing how this item can be used (e.g., `holdable`, `consumable`, `usable-in-battle`).
+
+  <Expandable title="attribute entry properties">
+    <ResponseField name="name" type="string">
+      The attribute name (e.g., `holdable`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full item-attribute resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="category" type="object">
+  Named API resource reference for the category this item belongs to (e.g., `standard-balls`, `medicine`, `held-items`).
+</ResponseField>
+
+<ResponseField name="effect_entries" type="array">
+  A list of effect descriptions for this item, localized by language.
+
+  <Expandable title="effect entry properties">
+    <ResponseField name="effect" type="string">
+      Full description of what the item does.
+    </ResponseField>
+    <ResponseField name="short_effect" type="string">
+      Condensed description of the item's effect.
+    </ResponseField>
+    <ResponseField name="language" type="object">
+      Named API resource reference for the language.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="flavor_text_entries" type="array">
+  In-game flavor text for this item, localized by language and version group.
+
+  <Expandable title="flavor text entry properties">
+    <ResponseField name="text" type="string">
+      The flavor text as it appears in-game.
+    </ResponseField>
+    <ResponseField name="version_group" type="object">
+      Named API resource reference for the version group this text appears in.
+    </ResponseField>
+    <ResponseField name="language" type="object">
+      Named API resource reference for the language.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="game_indices" type="array">
+  The index number of this item within a particular generation's internal item list.
+</ResponseField>
+
+<ResponseField name="names" type="array">
+  The localized display names for this item across supported languages.
+</ResponseField>
+
+<ResponseField name="sprites" type="object">
+  Sprite URLs for this item.
+
+  <Expandable title="sprite properties">
+    <ResponseField name="default" type="string | null">
+      URL for the item's default depiction sprite.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="held_by_pokemon" type="array">
+  A list of Pokémon that may be found holding this item in the wild, along with per-version-group rarity data.
+</ResponseField>
+
+<ResponseField name="baby_trigger_for" type="object | null">
+  API resource reference for an evolution chain where this item triggers breeding a baby Pokémon. For example, the Lax Incense triggers hatching Wynaut from a Wobbuffet egg.
+</ResponseField>
+
+---
+
+## GET /api/v2/item/
+
+Returns a paginated list of all items. Use `limit` and `offset` to page through results.
+
+```bash
+curl "https://pokeapi.co/api/v2/item/?limit=20&offset=0"
+```
+
+<Tip>
+  The list endpoint returns only `name` and `url` for each item. Follow the `url` or construct `/api/v2/item/{id}` to retrieve full item data including sprites and effect text.
+</Tip>
+
+---
+
+## GET /api/v2/item-category/\{id\}
+
+Returns a category that groups related items together, such as `standard-balls`, `medicine`, `held-items`, `choice`, `plates`, `species-specific`, or `type-enhancement`.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  Lowercase hyphenated name or numeric ID of the category. For example, `standard-balls` or `34`.
+</ParamField>
+
+```bash
+curl https://pokeapi.co/api/v2/item-category/standard-balls
+```
+
+The response includes the list of items within the category and the bag pocket it belongs to.
+
+---
+
+## GET /api/v2/item-attribute/\{id\}
+
+Returns an attribute describing a behavioral property of items. Common attributes include `countable` (stackable in the bag), `consumable` (destroyed on use), `usable-overworld` (usable outside battle), `usable-in-battle`, `holdable`, `holdable-passive`, and `holdable-active`.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  Lowercase hyphenated name or numeric ID of the attribute. For example, `holdable` or `5`.
+</ParamField>
+
+```bash
+curl https://pokeapi.co/api/v2/item-attribute/holdable
+```
+
+---
+
+## GET /api/v2/item-fling-effect/\{id\}
+
+Returns the special effect triggered when an item is used with the move Fling. Not all items produce an effect when flung — only items that have a `fling_effect` on their item resource.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  Lowercase hyphenated name or numeric ID of the fling effect. For example, `badly-poison` or `4`.
+</ParamField>
+
+```bash
+curl https://pokeapi.co/api/v2/item-fling-effect/badly-poison
+```
+
+The response includes an `effect_entries` array describing what happens, and an `items` list of all items that produce this effect.
+
+---
+
+## GET /api/v2/item-pocket/\{id\}
+
+Returns a pocket in the player's bag where a group of items is stored. Pockets include `misc` (miscellaneous items), `medicine` (healing items), `pokeballs`, `machines` (TM/HM), `berries`, `mail`, `battle`, and `key`.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  Lowercase hyphenated name or numeric ID of the pocket. For example, `pokeballs` or `3`.
+</ParamField>
+
+```bash
+curl https://pokeapi.co/api/v2/item-pocket/pokeballs
+```
+
+The response lists the categories of items stored in this pocket.

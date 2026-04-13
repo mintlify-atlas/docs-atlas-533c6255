@@ -1,0 +1,117 @@
+---
+title: "Pagination in the PokéAPI REST API"
+description: "Learn how to use limit and offset query parameters to page through PokéAPI list endpoints and retrieve complete resource collections."
+---
+
+Every list endpoint in PokéAPI returns a paginated response. Use the `limit` and `offset` query parameters to control how many results are returned and where in the collection to start. The response always includes a total `count`, a `next` URL, a `previous` URL, and a `results` array.
+
+## Query parameters
+
+<ParamField query="limit" type="integer" default="20">
+  Number of results to return per page. Set to a large value such as `100000` to retrieve all resources in a single request. The API does not enforce a maximum.
+</ParamField>
+
+<ParamField query="offset" type="integer" default="0">
+  The zero-based index of the first result to return. Use in combination with `limit` to page through results. For example, `offset=20&limit=20` returns results 21–40.
+</ParamField>
+
+## Response structure
+
+All list endpoints return the same paginated wrapper object:
+
+```json
+{
+  "count": 1302,
+  "next": "https://pokeapi.co/api/v2/pokemon?offset=20&limit=20",
+  "previous": null,
+  "results": [
+    { "name": "bulbasaur", "url": "https://pokeapi.co/api/v2/pokemon/1/" },
+    { "name": "ivysaur",   "url": "https://pokeapi.co/api/v2/pokemon/2/" }
+  ]
+}
+```
+
+<ResponseField name="count" type="integer" required>
+  The total number of resources available in the collection, regardless of the current `limit` or `offset`.
+</ResponseField>
+
+<ResponseField name="next" type="string | null" required>
+  The URL for the next page of results. `null` when you are on the last page.
+</ResponseField>
+
+<ResponseField name="previous" type="string | null" required>
+  The URL for the previous page of results. `null` when you are on the first page.
+</ResponseField>
+
+<ResponseField name="results" type="array" required>
+  An array of named API resource references for the current page.
+
+  <Expandable title="results item properties">
+    <ResponseField name="name" type="string">
+      The resource's lowercase, hyphen-separated name.
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      The URL to fetch the full detail resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+### First page (default)
+
+Calling a list endpoint without parameters returns the first 20 results:
+
+```bash
+curl https://pokeapi.co/api/v2/pokemon
+```
+
+### Explicit limit and offset
+
+```bash
+# Results 21–40
+curl "https://pokeapi.co/api/v2/pokemon?limit=20&offset=20"
+
+# Results 41–60
+curl "https://pokeapi.co/api/v2/pokemon?limit=20&offset=40"
+```
+
+### Fetch all resources in one request
+
+Set `limit` to a large number and `offset` to `0` to retrieve the complete collection in a single call:
+
+```bash
+curl "https://pokeapi.co/api/v2/pokemon?limit=100000&offset=0"
+```
+
+<Tip>
+  Use `?limit=100000&offset=0` when you need a full index of resource names and URLs. Follow the `url` fields in `results` to fetch detail data only for the specific records you need, rather than fetching every detail in bulk.
+</Tip>
+
+## Iterating through pages in JavaScript
+
+The example below fetches every page of Pokémon until all results have been collected:
+
+```javascript
+async function fetchAllPokemon() {
+  const allPokemon = [];
+  let url = 'https://pokeapi.co/api/v2/pokemon?limit=100&offset=0';
+
+  while (url) {
+    const response = await fetch(url);
+    const data = await response.json();
+
+    allPokemon.push(...data.results);
+
+    // Move to the next page, or stop when next is null
+    url = data.next;
+  }
+
+  console.log(`Fetched ${allPokemon.length} Pokémon`);
+  return allPokemon;
+}
+```
+
+<Note>
+  The `next` and `previous` fields contain fully-formed URLs with `limit` and `offset` already set. You can use them directly as the next request URL without constructing the URL yourself.
+</Note>

@@ -1,0 +1,318 @@
+---
+title: "Pokémon Encounters, Methods, and Conditions"
+description: "REST endpoints for wild Pokémon encounter data — methods like walking and fishing, conditions like time of day, and per-Pokémon location encounter lists."
+---
+
+Encounter endpoints expose how and where wild Pokémon can be found in each game version. The per-Pokémon encounter list tells you every location area where a species appears, with per-version chance and level-range data. Encounter methods describe the in-game action that triggers the encounter — walking through grass, surfing, fishing, or using Rock Smash. Encounter conditions (and their values) narrow down when an encounter can happen, such as the time of day or whether a radio tower broadcast is active.
+
+<Note>
+  The per-Pokémon encounter list (`/api/v2/pokemon/{id}/encounters`) always uses a numeric or named Pokémon ID in the path, not a species ID. Responses are JSON and require no authentication.
+</Note>
+
+---
+
+## GET /api/v2/pokemon/\{id\}/encounters
+
+Returns every location area where this Pokémon can be encountered in the wild, along with per-version encounter details.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  Name or numeric ID of the Pokémon. For example, `clefairy` or `35`.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/pokemon/35/encounters
+```
+
+### Example response
+
+```json
+[
+  {
+    "location_area": {
+      "name": "mt-moon-1f",
+      "url": "https://pokeapi.co/api/v2/location-area/289/"
+    },
+    "version_details": [
+      {
+        "version": { "name": "red", "url": "https://pokeapi.co/api/v2/version/1/" },
+        "max_chance": 10,
+        "encounter_details": [
+          {
+            "min_level": 6,
+            "max_level": 8,
+            "condition_values": [],
+            "chance": 10,
+            "method": { "name": "walk", "url": "https://pokeapi.co/api/v2/encounter-method/1/" }
+          }
+        ]
+      }
+    ]
+  }
+]
+```
+
+### Response fields
+
+The endpoint returns an array of location encounter objects.
+
+<ResponseField name="location_area" type="object" required>
+  Named API resource reference for the location area where this Pokémon appears.
+
+  <Expandable title="location area properties">
+    <ResponseField name="name" type="string">
+      The location area name, e.g., `mt-moon-1f`.
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to fetch full location area data.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="version_details" type="array" required>
+  Per-game-version encounter data for this location area.
+
+  <Expandable title="version detail properties">
+    <ResponseField name="version" type="object">
+      Named API resource reference for the game version (e.g., `red`, `sword`).
+    </ResponseField>
+    <ResponseField name="max_chance" type="integer">
+      The sum of all encounter chances in this version for this location area. Used to understand the total probability space.
+    </ResponseField>
+    <ResponseField name="encounter_details" type="array">
+      The individual encounter slots in this version.
+
+      <Expandable title="encounter detail properties">
+        <ResponseField name="min_level" type="integer">
+          The minimum level this Pokémon can be when encountered.
+        </ResponseField>
+        <ResponseField name="max_level" type="integer">
+          The maximum level this Pokémon can be when encountered.
+        </ResponseField>
+        <ResponseField name="chance" type="integer">
+          The probability weight of this encounter slot. Divide by `max_chance` to get the percentage.
+        </ResponseField>
+        <ResponseField name="method" type="object">
+          Named API resource reference for the encounter method (e.g., `walk`, `surf`, `old-rod`).
+        </ResponseField>
+        <ResponseField name="condition_values" type="array">
+          Condition values that must be active for this slot to be available, such as `time-morning` or `radio-johto`. Empty when the slot is unconditional.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## GET /api/v2/encounter-method/\{id\}
+
+Returns an encounter method — the action a player takes to trigger a wild encounter, such as walking through tall grass or using a fishing rod.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  Name or numeric ID of the encounter method. For example, `walk` or `1`.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/encounter-method/walk
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "name": "walk",
+  "order": 1,
+  "names": [
+    {
+      "name": "Walking in tall grass or a cave",
+      "language": { "name": "en", "url": "https://pokeapi.co/api/v2/language/9/" }
+    }
+  ]
+}
+```
+
+### Common encounter methods
+
+| Name | Description |
+| ---- | ----------- |
+| `walk` | Walking through tall grass or inside a cave |
+| `surf` | Using Surf on water tiles |
+| `old-rod` | Fishing with the Old Rod |
+| `good-rod` | Fishing with the Good Rod |
+| `super-rod` | Fishing with the Super Rod |
+| `rock-smash` | Using Rock Smash on a breakable rock |
+| `headbutt` | Headbutting a tree (Johto games) |
+| `gift` | Received directly from an NPC |
+
+### Response fields
+
+<ResponseField name="id" type="integer" required>
+  The numeric identifier for this encounter method.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  The canonical name of this method (e.g., `walk`, `surf`, `old-rod`).
+</ResponseField>
+
+<ResponseField name="order" type="integer">
+  The sort order used to display methods in the Pokédex.
+</ResponseField>
+
+<ResponseField name="names" type="array">
+  Localized human-readable names for this method.
+
+  <Expandable title="name entry properties">
+    <ResponseField name="name" type="string">
+      The localized name string.
+    </ResponseField>
+    <ResponseField name="language" type="object">
+      Named API resource reference for the language.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## GET /api/v2/encounter-condition/\{id\}
+
+Returns an encounter condition — a category of environmental state that can affect which Pokémon are available in a given location area.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  Name or numeric ID of the encounter condition. For example, `time` or `1`.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/encounter-condition/time
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "name": "time",
+  "names": [
+    { "name": "Time of day", "language": { "name": "en", "url": "https://pokeapi.co/api/v2/language/9/" } }
+  ],
+  "values": [
+    { "name": "time-morning", "url": "https://pokeapi.co/api/v2/encounter-condition-value/3/" },
+    { "name": "time-day",     "url": "https://pokeapi.co/api/v2/encounter-condition-value/4/" },
+    { "name": "time-night",   "url": "https://pokeapi.co/api/v2/encounter-condition-value/5/" }
+  ]
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="integer" required>
+  The numeric identifier for this encounter condition.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  The canonical name of this condition (e.g., `time`, `season`, `radar`).
+</ResponseField>
+
+<ResponseField name="names" type="array">
+  Localized names for this condition.
+</ResponseField>
+
+<ResponseField name="values" type="array">
+  The possible values this condition can take. Follow the URLs to retrieve each condition value.
+</ResponseField>
+
+---
+
+## GET /api/v2/encounter-condition-value/\{id\}
+
+Returns a specific value for an encounter condition, such as `time-morning` within the `time` condition.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  Name or numeric ID of the encounter condition value. For example, `time-night` or `5`.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/encounter-condition-value/time-night
+```
+
+### Example response
+
+```json
+{
+  "id": 5,
+  "name": "time-night",
+  "condition": { "name": "time", "url": "https://pokeapi.co/api/v2/encounter-condition/1/" },
+  "names": [
+    { "name": "At night", "language": { "name": "en", "url": "https://pokeapi.co/api/v2/language/9/" } }
+  ]
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="integer" required>
+  The numeric identifier for this condition value.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  The canonical name of this value (e.g., `time-morning`, `time-night`, `season-spring`).
+</ResponseField>
+
+<ResponseField name="condition" type="object" required>
+  Named API resource reference for the parent encounter condition.
+</ResponseField>
+
+<ResponseField name="names" type="array">
+  Localized names for this condition value.
+</ResponseField>
+
+---
+
+## Usage example
+
+The following snippet finds all locations where Clefairy can be encountered at night:
+
+```javascript
+async function findNightEncounters(pokemonName) {
+  const response = await fetch(
+    `https://pokeapi.co/api/v2/pokemon/${pokemonName}/encounters`
+  );
+  const locations = await response.json();
+
+  for (const location of locations) {
+    for (const versionData of location.version_details) {
+      const nightSlots = versionData.encounter_details.filter(detail =>
+        detail.condition_values.some(cv => cv.name === 'time-night')
+      );
+      if (nightSlots.length > 0) {
+        console.log(
+          `${location.location_area.name} (${versionData.version.name}): ` +
+          `levels ${nightSlots[0].min_level}–${nightSlots[0].max_level}`
+        );
+      }
+    }
+  }
+}
+
+findNightEncounters('clefairy');
+```
+
+<Tip>
+  The `condition_values` array in each encounter detail is empty when the slot has no restrictions. Always check for an empty array before filtering — an empty array means the Pokémon appears under all conditions for that method in that version.
+</Tip>

@@ -1,0 +1,51 @@
+---
+title: "PokéAPI: Free and Open Pokémon Data for Developers"
+description: "PokéAPI is a free, open-source RESTful and GraphQL API serving 1B+ monthly requests. No auth needed — just call an endpoint and get Pokémon data."
+---
+
+PokéAPI is a free, open-source API providing comprehensive data from the Pokémon main game series. It exposes everything from individual Pokémon stats and move sets to evolution chains, berries, locations, and game version data — all through a clean RESTful interface with no authentication required. The service handles over 1 billion requests per month, making it one of the most widely used open APIs in the developer community.
+
+## What data is available?
+
+PokéAPI covers every resource from Generation I through the latest mainline games. All endpoints accept either a name or a National Pokédex ID.
+
+| Category | What you get |
+| --- | --- |
+| **Pokémon** | Base stats, types, abilities, held items, moves, sprites, and species data |
+| **Moves** | Move descriptions, damage class, effect, power, accuracy, and learn methods |
+| **Items** | In-game items, categories, attributes, and fling effects |
+| **Berries** | Berry stats, firmness, flavor, and nature effects |
+| **Evolution** | Evolution chains, triggers, and conditions |
+| **Locations** | In-game locations, areas, and wild encounter data |
+| **Game data** | Generations, version groups, Pokédexes, and contest types |
+| **Utility** | Languages, characteristics, egg groups, natures, and Pokéathlon stats |
+
+## Key facts
+
+- **Free** — no API key, no account, no billing
+- **RESTful** — standard JSON responses at `https://pokeapi.co/api/v2/`
+- **GraphQL (beta)** — Hasura-powered endpoint at `https://beta.pokeapi.co/graphql/v1beta`
+- **No auth required** — all endpoints are publicly accessible
+- **1B+ requests/month** — battle-tested, high-availability infrastructure
+- **Open source** — contribute data, wrappers, and fixes on [GitHub](https://github.com/PokeAPI/pokeapi)
+
+<Note>
+  PokéAPI is a community-maintained project. Please review the [fair use policy](/guides/fairuse) to help keep the service free and available for everyone.
+</Note>
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Make your first API call in under a minute. No setup or account required.
+  </Card>
+  <Card title="API reference" icon="code" href="/reference/overview">
+    Browse every endpoint — Pokémon, moves, items, evolutions, and more.
+  </Card>
+  <Card title="GraphQL beta" icon="diagram-project" href="/graphql">
+    Query PokéAPI flexibly using the Hasura-powered GraphQL endpoint.
+  </Card>
+  <Card title="Client libraries" icon="cube" href="/guides/wrappers">
+    Official and community wrappers for Node.js, Python, Java, Go, and more.
+  </Card>
+</CardGroup>

@@ -1,0 +1,218 @@
+---
+title: "Self-Hosting PokéAPI on Your Own Infrastructure"
+description: "Run a full PokéAPI instance locally or in production using Docker Compose, a local Python environment, or Kubernetes with kustomize."
+---
+
+Self-hosting PokéAPI gives you a private instance with no rate limits, no external network dependency, and full control over the data and configuration. It is well suited for local development, offline environments, integration testing, or any deployment where calling the public API is not practical.
+
+The repository includes three supported setup paths: Docker Compose (recommended for most cases), a local Python environment, and a Kubernetes deployment using kustomize.
+
+<Note>
+  Clone the repository with `--recurse-submodules` to include the data submodule. Without it, the database build step will have no source data to load.
+
+  ```bash
+  git clone --recurse-submodules https://github.com/PokeAPI/pokeapi.git
+  ```
+</Note>
+
+## Setup options
+
+<Tabs>
+  <Tab title="Docker Compose">
+    Docker Compose is the recommended setup. It starts all services — PostgreSQL, Redis, the Django app, Nginx, and optionally Hasura for GraphQL — in separate containers and handles the full initialization sequence automatically.
+
+    **Services started by Docker Compose:**
+    - `db` — PostgreSQL 17 database
+    - `cache` — Redis 7 cache
+    - `app` — Django application server
+    - `web` — Nginx reverse proxy on ports 80 and 443
+    - `graphql-engine` — Hasura GraphQL Engine on port 8080
+
+    <Steps>
+      <Step title="Start all services and build the database">
+        The `docker-setup` target brings up all containers, runs pending migrations, and populates the database from the CSV data files in a single command.
+
+        ```bash
+        make docker-setup
+        ```
+
+        If you do not have `make` installed, run the equivalent commands manually:
+
+        ```bash
+        docker compose up -d
+        docker compose exec -T app python manage.py migrate --settings=config.docker-compose
+        docker compose exec -T app sh -c 'echo "from data.v2.build import build_all; build_all()" | python manage.py shell --settings=config.docker-compose'
+        ```
+      </Step>
+
+      <Step title="Verify the API is running">
+        Open [http://localhost/api/v2/](http://localhost/api/v2/) or test a specific resource:
+
+        ```bash
+        curl http://localhost/api/v2/pokemon/bulbasaur/
+        ```
+
+        The API is served on port `80` by Nginx.
+      </Step>
+
+      <Step title="(Optional) Enable GraphQL with Hasura">
+        When the Docker Compose stack is running, a Hasura Engine instance is also available. Apply the Hasura metadata to track all PokéAPI tables and foreign keys:
+
+        ```bash
+        # Requires hasura CLI >= v2.48.1 in your $PATH
+        make hasura-apply
+        ```
+
+        The Hasura admin console is then accessible at [http://localhost:8080](http://localhost:8080) and the GraphQL endpoint at `http://localhost:8080/v1/graphql`.
+      </Step>
+
+      <Step title="Rebuild the database after data changes">
+        If you update any CSV files under `data/v2/csv/`, rebuild the database to apply the changes:
+
+        ```bash
+        make docker-build-db
+        ```
+
+        If the database schema has changed, generate and apply migrations first:
+
+        ```bash
+        make docker-make-migrations
+        make docker-migrate
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Local Python">
+    The local Python setup runs PokéAPI directly on your machine using SQLite. It requires Python 3.13 and is useful when you want to modify application code without the overhead of rebuilding Docker images.
+
+    <Steps>
+      <Step title="Install dependencies">
+        Install all required Python packages from `requirements.txt`:
+
+        ```bash
+        make install
+        ```
+
+        This runs `pip install -r requirements.txt` using whichever `pip` or `pip3` is available on your `$PATH`.
+      </Step>
+
+      <Step title="Set up the database">
+        Run Django migrations to create the local SQLite database schema:
+
+        ```bash
+        make setup
+        ```
+      </Step>
+
+      <Step title="Populate the database">
+        Load all Pokémon data from the CSV files into the database. This step can take several minutes on the first run:
+
+        ```bash
+        make build-db
+        ```
+
+        Each run of `build-db` wipes every table and rewrites all rows from the source CSV files. To rebuild after updating data files, run this command again.
+      </Step>
+
+      <Step title="Start the development server">
+        Run the Django development server on port `8000`:
+
+        ```bash
+        make serve
+        ```
+
+        The API is then available at [http://localhost:8000/api/v2/](http://localhost:8000/api/v2/).
+      </Step>
+    </Steps>
+
+    <Tip>
+      Run `make help` to see all available Makefile targets, including shortcuts for running tests, generating migrations, opening a Django shell, and more.
+    </Tip>
+
+    ### Database maintenance
+
+    To wipe the SQLite database and start fresh:
+
+    ```bash
+    make wipe-sqlite-db
+    ```
+
+    If the schema has changed (for example, after pulling new commits), generate and apply any outstanding migrations:
+
+    ```bash
+    make make-migrations
+    make migrate
+    ```
+  </Tab>
+
+  <Tab title="Kubernetes">
+    The repository includes [kustomize](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/) files for deploying PokéAPI to a Kubernetes cluster. All resources are created inside the `pokeapi` namespace. A `LoadBalancer` service exposes the API on ports `80` and `443`, and data is persisted on `12Gi` of `ReadWriteOnce` volumes.
+
+    <Steps>
+      <Step title="Copy and configure secrets">
+        Copy the sample environment files and fill in your values before deploying:
+
+        ```bash
+        cp Resources/k8s/kustomize/base/secrets/postgres.env.sample Resources/k8s/kustomize/base/secrets/postgres.env
+        cp Resources/k8s/kustomize/base/secrets/graphql.env.sample Resources/k8s/kustomize/base/secrets/graphql.env
+        cp Resources/k8s/kustomize/base/config/pokeapi.env.sample Resources/k8s/kustomize/base/config/pokeapi.env
+        ```
+
+        Edit each of the newly created files to set your database credentials and any other required values.
+      </Step>
+
+      <Step title="Deploy to the cluster">
+        Point `kubectl` at your cluster, then apply the kustomize base:
+
+        ```bash
+        kubectl apply -k Resources/k8s/kustomize/base/
+        ```
+
+        Optionally, set the `pokeapi` namespace as your working namespace:
+
+        ```bash
+        kubectl config set-context --current --namespace pokeapi
+        ```
+      </Step>
+
+      <Step title="Run migrations and build the database">
+        Wait for the cluster to finish spinning up, then run the database migration and data build:
+
+        ```bash
+        kubectl exec --namespace pokeapi deployment/pokeapi -- python manage.py migrate --settings=config.docker-compose
+        kubectl exec --namespace pokeapi deployment/pokeapi -- sh -c 'echo "from data.v2.build import build_all; build_all()" | python manage.py shell --settings=config.docker-compose'
+        ```
+      </Step>
+
+      <Step title="Wait for the GraphQL job">
+        If your deployment includes the Hasura GraphQL engine, wait for the configuration job to complete before sending requests:
+
+        ```bash
+        kubectl wait --namespace pokeapi --timeout=120s --for=condition=complete job/load-graphql
+        ```
+      </Step>
+    </Steps>
+
+    <Warning>
+      To tear down the entire deployment and free all cluster resources, delete the namespace:
+
+      ```bash
+      kubectl delete namespace pokeapi
+      ```
+
+      This removes all pods, services, persistent volume claims, and data in the `pokeapi` namespace.
+    </Warning>
+  </Tab>
+</Tabs>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Fair use policy" icon="shield-check" href="/guides/fairuse">
+    Guidelines for caching and responsible usage when calling the public API.
+  </Card>
+  <Card title="Client libraries" icon="cube" href="/guides/wrappers">
+    Use a wrapper library to interact with your self-hosted instance.
+  </Card>
+</CardGroup>

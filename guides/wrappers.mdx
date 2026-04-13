@@ -1,0 +1,100 @@
+---
+title: "PokéAPI Client Libraries, Wrappers, and SDK Options"
+description: "Official and community-maintained wrappers for PokéAPI in Node.js, Python, Java, Go, Rust, Swift, and more — most with built-in automatic caching."
+---
+
+Rather than writing raw HTTP requests and managing response parsing yourself, you can use one of the wrapper libraries below to interact with PokéAPI in your language of choice. Most wrappers include automatic caching, which reduces your request volume and complies with the [fair use policy](/guides/fairuse) without any extra effort on your part.
+
+## Official wrappers
+
+These libraries are maintained by the PokéAPI organization and kept up to date with the API.
+
+<CardGroup cols={2}>
+  <Card title="Node.js (server-side)" icon="node" href="https://github.com/PokeAPI/pokedex-promise-v2">
+    **pokedex-promise-v2** — Promise-based Node.js wrapper with automatic response caching. The go-to choice for server-side JavaScript and TypeScript projects.
+  </Card>
+  <Card title="Browser JS (client-side)" icon="js" href="https://github.com/PokeAPI/pokeapi-js-wrapper">
+    **pokeapi-js-wrapper** — Browser-optimized wrapper with automatic response caching and image caching. Works without a build step.
+  </Card>
+  <Card title="Java / Kotlin" icon="java" href="https://github.com/PokeAPI/pokekotlin">
+    **pokekotlin** — Idiomatic Kotlin client compatible with both Java and Kotlin projects on the JVM.
+  </Card>
+  <Card title="Python 2 / 3" icon="python" href="https://github.com/PokeAPI/pokepy">
+    **pokepy** — Supports both Python 2 and Python 3 with automatic response caching.
+  </Card>
+  <Card title="Python 3" icon="python" href="https://github.com/PokeAPI/pokebase">
+    **pokebase** — Python 3 wrapper with automatic response caching and sprite image caching.
+  </Card>
+</CardGroup>
+
+## Code examples
+
+The snippets below show typical usage for the two most widely used wrappers.
+
+<CodeGroup>
+
+```javascript Node.js (pokedex-promise-v2)
+const Pokedex = require('pokedex-promise-v2');
+const P = new Pokedex();
+
+// Fetch a single Pokémon — response is cached automatically
+const pikachu = await P.getPokemonByName('pikachu');
+console.log(pikachu.name);           // "pikachu"
+console.log(pikachu.base_experience); // 112
+
+// Fetch a list of Pokémon with pagination
+const list = await P.getPokemonsList({ limit: 20, offset: 0 });
+console.log(list.count);             // total number of Pokémon
+console.log(list.results[0].name);   // "bulbasaur"
+```
+
+```python Python (pokebase)
+import pokebase as pb
+
+# Fetch a Pokémon by name — cached locally after the first call
+pikachu = pb.pokemon('pikachu')
+print(pikachu.name)            # pikachu
+print(pikachu.base_experience) # 112
+
+# Access nested resources transparently
+for stat in pikachu.stats:
+    print(stat.stat.name, stat.base_stat)
+```
+
+</CodeGroup>
+
+## Community wrappers
+
+These libraries are maintained by community contributors. Features listed are as reported by each repository.
+
+| Language | Library | Repository | Features |
+| --- | --- | --- | --- |
+| .NET Standard | PokeApiNet | [mtrdp642/PokeApiNet](https://github.com/mtrdp642/PokeApiNet) | Auto caching |
+| Dart | pokedart | [prathanbomb/pokedart](https://github.com/prathanbomb/pokedart) | — |
+| Go | pokeapi-go | [mtslzr/pokeapi-go](https://github.com/mtslzr/pokeapi-go) | Auto caching |
+| Go | PokeGo | [JoshGuarino/PokeGo](https://github.com/JoshGuarino/PokeGo) | Auto caching |
+| Haxe | poke-api | [KinoCreatesGames/poke-api](https://github.com/KinoCreatesGames/poke-api) | Auto caching |
+| PHP | phpokeapi | [lmerotta/phpokeapi](https://github.com/lmerotta/phpokeapi) | Auto caching, lazy loading |
+| PowerShell | PokeAPI-PowerShellWrapper | [Celerium/PokeAPI-PowerShellWrapper](https://github.com/Celerium/PokeAPI-PowerShellWrapper) | — |
+| Python (async) | aiopokeapi | [beastmatser/aiopokeapi](https://github.com/beastmatser/aiopokeapi) | Auto caching, asynchronous |
+| Ruby | poke-api-v2 | [rdavid1099/poke-api-v2](https://github.com/rdavid1099/poke-api-v2) | — |
+| Rust | pokerust | [lunik1/pokerust](https://gitlab.com/lunik1/pokerust) | Auto caching |
+| Scala | pokeapi-scala | [juliano/pokeapi-scala](https://github.com/juliano/pokeapi-scala) | Auto caching |
+| Spring Boot | spring-pokeapi | [dlfigueira/spring-pokeapi](https://github.com/dlfigueira/spring-pokeapi) | Auto caching |
+| Swift | PokemonAPI | [kinkofer/PokemonAPI](https://github.com/kinkofer/PokemonAPI) | — |
+| TypeScript | Pokenode-ts | [Gabb-c/Pokenode-ts](https://github.com/Gabb-c/pokenode-ts) | Auto caching |
+
+<Note>
+  Community wrappers are independent projects. For bugs or feature requests, open an issue in each library's own repository rather than the main PokéAPI repository.
+</Note>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Fair use policy" icon="shield-check" href="/guides/fairuse">
+    Understand how to cache responses and keep request volumes reasonable.
+  </Card>
+  <Card title="Self-hosting" icon="server" href="/guides/self-hosting">
+    Run your own PokéAPI instance for offline development or high-volume use.
+  </Card>
+</CardGroup>

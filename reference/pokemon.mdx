@@ -1,0 +1,307 @@
+---
+title: "Pokémon, Types, Stats, and Species Endpoints"
+description: "REST endpoints for Pokémon data including stats, types, abilities, forms, species, natures, growth rates, egg groups, and Pokédex entries."
+---
+
+The Pokémon endpoints are the core of PokéAPI. They expose every piece of data attached to a Pokémon — base stats, types, abilities, learnable moves, sprite URLs, species metadata, and more. You can retrieve individual Pokémon by name or numeric ID, or page through the full list using `limit` and `offset`. Related resource endpoints let you look up types, stats, natures, growth rates, egg groups, genders, characteristics, Pokédexes, colors, habitats, and shapes, each by name or ID.
+
+<Note>
+  All endpoints are read-only and require no authentication. Responses are JSON. See [Pagination](/reference/pagination) for list endpoint usage.
+</Note>
+
+---
+
+## GET /api/v2/pokemon/\{id\}
+
+Returns full data for a single Pokémon, including base stats, abilities, moves, types, sprites, and held items.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  Name or numeric ID of the resource. For example, `pikachu` or `25`.
+</ParamField>
+
+### Query parameters
+
+<ParamField query="limit" type="integer" default="20">
+  Number of results to return per page when calling the list endpoint (`GET /api/v2/pokemon`).
+</ParamField>
+
+<ParamField query="offset" type="integer" default="0">
+  Zero-based index of the first result to return when calling the list endpoint.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/pokemon/pikachu
+```
+
+### Example response
+
+```json
+{
+  "id": 25,
+  "name": "pikachu",
+  "base_experience": 112,
+  "height": 4,
+  "weight": 60,
+  "is_default": true,
+  "order": 35,
+  "abilities": [
+    {
+      "ability": { "name": "static", "url": "https://pokeapi.co/api/v2/ability/9/" },
+      "is_hidden": false,
+      "slot": 1
+    },
+    {
+      "ability": { "name": "lightning-rod", "url": "https://pokeapi.co/api/v2/ability/31/" },
+      "is_hidden": true,
+      "slot": 3
+    }
+  ],
+  "stats": [
+    { "base_stat": 35, "effort": 0, "stat": { "name": "hp", "url": "https://pokeapi.co/api/v2/stat/1/" } },
+    { "base_stat": 55, "effort": 0, "stat": { "name": "attack", "url": "https://pokeapi.co/api/v2/stat/2/" } },
+    { "base_stat": 90, "effort": 2, "stat": { "name": "speed", "url": "https://pokeapi.co/api/v2/stat/6/" } }
+  ],
+  "types": [
+    { "slot": 1, "type": { "name": "electric", "url": "https://pokeapi.co/api/v2/type/13/" } }
+  ],
+  "sprites": {
+    "front_default": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",
+    "front_shiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/25.png",
+    "back_default": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/25.png"
+  }
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="integer" required>
+  The numeric identifier for this Pokémon.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  The lowercase, hyphen-separated name of this Pokémon.
+</ResponseField>
+
+<ResponseField name="base_experience" type="integer">
+  The base experience gained when defeating this Pokémon.
+</ResponseField>
+
+<ResponseField name="height" type="integer">
+  The height of this Pokémon in decimetres.
+</ResponseField>
+
+<ResponseField name="weight" type="integer">
+  The weight of this Pokémon in hectograms.
+</ResponseField>
+
+<ResponseField name="is_default" type="boolean">
+  Whether this is the default form of the species.
+</ResponseField>
+
+<ResponseField name="abilities" type="array">
+  A list of abilities this Pokémon could potentially have.
+
+  <Expandable title="ability slot properties">
+    <ResponseField name="ability" type="object">
+      A named API resource reference pointing to the ability.
+    </ResponseField>
+    <ResponseField name="is_hidden" type="boolean">
+      Whether this is a hidden ability.
+    </ResponseField>
+    <ResponseField name="slot" type="integer">
+      The slot this ability occupies in this Pokémon species. Slot 3 is always the hidden ability.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="moves" type="array">
+  A list of moves along with learn method and version group details.
+
+  <Expandable title="move slot properties">
+    <ResponseField name="move" type="object">
+      Named API resource reference for the move.
+    </ResponseField>
+    <ResponseField name="version_group_details" type="array">
+      Per-version-group details about how and at what level this move is learned.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="sprites" type="object">
+  A set of sprite URLs for this Pokémon.
+
+  <Expandable title="sprite properties">
+    <ResponseField name="front_default" type="string | null">
+      The default front sprite URL.
+    </ResponseField>
+    <ResponseField name="front_shiny" type="string | null">
+      The shiny front sprite URL.
+    </ResponseField>
+    <ResponseField name="back_default" type="string | null">
+      The default back sprite URL.
+    </ResponseField>
+    <ResponseField name="back_shiny" type="string | null">
+      The shiny back sprite URL.
+    </ResponseField>
+    <ResponseField name="other" type="object">
+      Additional sprites from official artwork, Dream World, and Home.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="stats" type="array">
+  The base stats for this Pokémon.
+
+  <Expandable title="stat entry properties">
+    <ResponseField name="base_stat" type="integer">
+      The base value for this stat.
+    </ResponseField>
+    <ResponseField name="effort" type="integer">
+      The effort points (EVs) this Pokémon yields in this stat when defeated.
+    </ResponseField>
+    <ResponseField name="stat" type="object">
+      Named API resource reference for the stat (e.g., `hp`, `attack`, `speed`).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="types" type="array">
+  The types assigned to this Pokémon.
+
+  <Expandable title="type slot properties">
+    <ResponseField name="slot" type="integer">
+      The order the type is listed. Most Pokémon have slot 1; dual-type Pokémon add slot 2.
+    </ResponseField>
+    <ResponseField name="type" type="object">
+      Named API resource reference for the type (e.g., `electric`, `fire`).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## GET /api/v2/pokemon-species/\{id\}
+
+Returns species-level metadata including flavor text, habitat, generation introduced, evolution chain link, and gender rate.
+
+```bash
+curl https://pokeapi.co/api/v2/pokemon-species/pikachu
+```
+
+<Tip>
+  Use this endpoint alongside `/api/v2/pokemon/{id}` when you need Pokédex descriptions, egg groups, or the evolution chain URL for a species.
+</Tip>
+
+---
+
+## GET /api/v2/type/\{id\}
+
+Returns a Pokémon type with its damage relations — what it is super-effective, not very effective, or immune against.
+
+```bash
+curl https://pokeapi.co/api/v2/type/electric
+```
+
+---
+
+## GET /api/v2/stat/\{id\}
+
+Returns a base stat such as `hp`, `attack`, `defense`, `special-attack`, `special-defense`, or `speed`, including how it affects battle calculations.
+
+```bash
+curl https://pokeapi.co/api/v2/stat/speed
+```
+
+---
+
+## GET /api/v2/nature/\{id\}
+
+Returns a nature that affects a Pokémon's stat growth. Each nature increases one stat by 10% and decreases another by 10%.
+
+```bash
+curl https://pokeapi.co/api/v2/nature/adamant
+```
+
+---
+
+## GET /api/v2/growth-rate/\{id\}
+
+Returns the experience growth curve for a Pokémon species — `slow`, `medium`, `fast`, `medium-slow`, `slow-then-very-fast`, or `fast-then-very-slow`.
+
+```bash
+curl https://pokeapi.co/api/v2/growth-rate/medium-slow
+```
+
+---
+
+## GET /api/v2/egg-group/\{id\}
+
+Returns an egg group that determines which Pokémon can breed with each other.
+
+```bash
+curl https://pokeapi.co/api/v2/egg-group/fairy
+```
+
+---
+
+## GET /api/v2/gender/\{id\}
+
+Returns gender data including which Pokémon species can be each gender and the gender rate ratio.
+
+```bash
+curl https://pokeapi.co/api/v2/gender/female
+```
+
+---
+
+## GET /api/v2/characteristic/\{id\}
+
+Returns a characteristic — the in-game description that hints at a Pokémon's highest individual value (IV), such as "Loves to eat" or "Likes to thrash about."
+
+```bash
+curl https://pokeapi.co/api/v2/characteristic/1
+```
+
+---
+
+## GET /api/v2/pokedex/\{id\}
+
+Returns a Pokédex — the regional list of Pokémon entries for a specific game or region, such as `national`, `kanto`, or `hoenn`.
+
+```bash
+curl https://pokeapi.co/api/v2/pokedex/kanto
+```
+
+---
+
+## GET /api/v2/pokemon-color/\{id\}
+
+Returns a color grouping used in the Pokédex to categorize Pokémon by visual color, such as `red`, `blue`, `yellow`, or `black`.
+
+```bash
+curl https://pokeapi.co/api/v2/pokemon-color/yellow
+```
+
+---
+
+## GET /api/v2/pokemon-habitat/\{id\}
+
+Returns a habitat where Pokémon can be found in the wild, such as `grassland`, `cave`, `forest`, `sea`, or `urban`.
+
+```bash
+curl https://pokeapi.co/api/v2/pokemon-habitat/grassland
+```
+
+---
+
+## GET /api/v2/pokemon-shape/\{id\}
+
+Returns a body shape category used to group Pokémon by their silhouette, such as `ball`, `fish`, `humanoid`, or `wings`.
+
+```bash
+curl https://pokeapi.co/api/v2/pokemon-shape/humanoid
+```

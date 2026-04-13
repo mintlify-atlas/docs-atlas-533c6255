@@ -1,0 +1,237 @@
+---
+title: "PokéAPI GraphQL Beta — Query Pokémon Data Flexibly"
+description: "PokéAPI's Hasura-powered GraphQL beta endpoint lets you query exactly the fields you need. No auth required. Explore live in the GraphiQL console."
+---
+
+PokéAPI provides a public GraphQL endpoint powered by [Hasura](https://github.com/hasura/graphql-engine). Instead of fetching a full REST resource and discarding unused fields, you write a query that returns exactly the shape of data you need — combining multiple related resources in a single round-trip. The endpoint is free and requires no authentication.
+
+<Warning>
+  The GraphQL endpoint is in **beta**. The schema and table names may change between versions. Use the `v1beta` endpoint for current access and check the [PokéAPI repository](https://github.com/PokeAPI/pokeapi) for announcements.
+</Warning>
+
+## Endpoints
+
+| Resource | URL |
+| --- | --- |
+| GraphQL endpoint | `https://beta.pokeapi.co/graphql/v1beta` |
+| GraphiQL console | `https://beta.pokeapi.co/graphql/console/` |
+
+The GraphiQL console lets you explore the full schema, run queries interactively, and view auto-generated documentation for every available table and relationship.
+
+## Query examples
+
+### Fetch a Pokémon with its types
+
+Retrieve Pikachu's name, height, weight, and type names in a single query.
+
+```graphql
+query getPikachu {
+  pokemon: pokemon_v2_pokemon(where: { name: { _eq: "pikachu" } }) {
+    name
+    height
+    weight
+    types: pokemon_v2_pokemontypes {
+      type: pokemon_v2_type {
+        name
+      }
+    }
+  }
+}
+```
+
+### Get the tallest and heaviest Pokémon
+
+Sort by a stat and return only default-form Pokémon.
+
+```graphql
+query tallest {
+  pokemon: pokemon_v2_pokemon(
+    order_by: { height: desc }
+    limit: 3
+    where: { is_default: { _eq: true } }
+  ) {
+    name
+    height
+  }
+}
+
+query fattest {
+  pokemon: pokemon_v2_pokemon(
+    order_by: { weight: desc }
+    limit: 3
+    where: { is_default: { _eq: true } }
+  ) {
+    name
+    weight
+  }
+}
+```
+
+### Query by generation and count species per generation
+
+Run multiple named queries in a single request, and use aggregates to count related records.
+
+```graphql
+query samplePokeAPIquery {
+  # All species in Generation III, sorted by ID
+  gen3_species: pokemon_v2_pokemonspecies(
+    where: {
+      pokemon_v2_generation: { name: { _eq: "generation-iii" } }
+    }
+    order_by: { id: asc }
+  ) {
+    name
+    id
+  }
+
+  # How many species were introduced in each generation
+  generations: pokemon_v2_generation {
+    name
+    pokemon_species: pokemon_v2_pokemonspecies_aggregate {
+      aggregate {
+        count
+      }
+    }
+  }
+}
+```
+
+### Find the strongest Grass/Poison Pokémon
+
+Filter by multiple types and order by the sum of base stats.
+
+```graphql
+query best_grass_poison_pokemons {
+  pokemon: pokemon_v2_pokemon(
+    where: {
+      _and: [
+        {
+          pokemon_v2_pokemontypes: {
+            pokemon_v2_type: { name: { _eq: "grass" } }
+          }
+        }
+        {
+          pokemon_v2_pokemontypes: {
+            pokemon_v2_type: { name: { _eq: "poison" } }
+          }
+        }
+      ]
+    }
+    order_by: {
+      pokemon_v2_pokemonstats_aggregate: { sum: { base_stat: desc } }
+    }
+    limit: 3
+  ) {
+    name
+    stats: pokemon_v2_pokemonstats_aggregate {
+      aggregate {
+        sum {
+          base_stat
+        }
+      }
+    }
+  }
+}
+```
+
+### Search Pokémon by name in another language
+
+Filter species by their localized name. The example below returns Psyduck and Golduck by searching for the German name pattern `Ento.*`.
+
+```graphql
+query searchForPokemonInGerman {
+  pokemon_v2_pokemonspecies(
+    where: {
+      pokemon_v2_pokemonspeciesnames: {
+        pokemon_v2_language: { name: { _eq: "de" } }
+        name: { _regex: "Ento.*" }
+      }
+    }
+  ) {
+    pokemon_v2_pokemonspeciesnames(
+      where: { pokemon_v2_language: { name: { _eq: "de" } } }
+    ) {
+      name
+    }
+    id
+  }
+}
+```
+
+## Sending a query over HTTP
+
+You can POST queries directly to the endpoint from any HTTP client. No `Authorization` header is required.
+
+<CodeGroup>
+
+```bash curl
+curl -X POST https://beta.pokeapi.co/graphql/v1beta \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "query { pokemon: pokemon_v2_pokemon(where: { name: { _eq: \"pikachu\" } }) { name height weight } }"
+  }'
+```
+
+```javascript JavaScript
+const query = `
+  query {
+    pokemon: pokemon_v2_pokemon(where: { name: { _eq: "pikachu" } }) {
+      name
+      height
+      weight
+    }
+  }
+`;
+
+const response = await fetch('https://beta.pokeapi.co/graphql/v1beta', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ query }),
+});
+
+const { data } = await response.json();
+console.log(data.pokemon[0]); // { name: 'pikachu', height: 4, weight: 60 }
+```
+
+```python Python
+import requests
+
+query = """
+  query {
+    pokemon: pokemon_v2_pokemon(where: { name: { _eq: "pikachu" } }) {
+      name
+      height
+      weight
+    }
+  }
+"""
+
+response = requests.post(
+    'https://beta.pokeapi.co/graphql/v1beta',
+    json={'query': query}
+)
+data = response.json()
+print(data['data']['pokemon'][0])
+# {'name': 'pikachu', 'height': 4, 'weight': 60}
+```
+
+</CodeGroup>
+
+<Tip>
+  Open the [GraphiQL console](https://beta.pokeapi.co/graphql/console/) to explore the full schema interactively. The schema browser on the right shows every table, relationship, and field available, with inline descriptions.
+</Tip>
+
+## More example queries
+
+The PokéAPI repository includes additional `.gql` example files covering common use cases such as item translations, location-based evolution queries, and aggregate statistics. You can run all of them directly in the [GraphiQL console](https://beta.pokeapi.co/graphql/console/).
+
+## REST vs GraphQL
+
+Use the REST API when you need a complete, well-documented resource and don't want to learn the GraphQL schema. Use the GraphQL endpoint when you want to:
+
+- Select only specific fields from a resource
+- Join data across multiple related tables in one request
+- Run aggregate queries (counts, sums, averages)
+- Filter and sort with complex conditions
+
+Both interfaces serve the same underlying data — choose whichever fits your use case.

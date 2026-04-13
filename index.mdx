@@ -1,97 +1,77 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "PokéAPI: The RESTful Pokémon API"
+description: "PokéAPI gives you free, instant access to comprehensive Pokémon data — no API key required. Explore Pokémon, moves, items, evolutions, and more."
 ---
 
-## Setting up
+PokéAPI is a free, open-source RESTful API that provides detailed data from the Pokémon main game series. With over 1 billion requests served per month, it's the go-to resource for developers building Pokémon apps, games, and tools. No authentication, no rate limits for reasonable use — just make a request and get data.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Make your first API call in under a minute. No account or API key needed.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="API Reference" icon="code" href="/reference/overview">
+    Browse every endpoint — Pokémon, moves, items, evolutions, and more.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="GraphQL (Beta)" icon="diagram-project" href="/graphql">
+    Query PokéAPI with GraphQL via the Hasura-powered beta endpoint.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Client Libraries" icon="cube" href="/guides/wrappers">
+    Official and community wrappers for Node.js, Python, Java, Go, and more.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What data is available?
 
-Everything you need to create world-class documentation.
+PokéAPI covers every resource from the Pokémon main game series — from Generation I through the latest games.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={3}>
+  <Card title="Pokémon" icon="dragon" href="/reference/pokemon">
+    Stats, types, abilities, moves, sprites, and species data.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Moves" icon="wand-magic-sparkles" href="/reference/moves">
+    Attack/special moves, effects, damage class, and learn methods.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Items" icon="box-open" href="/reference/items">
+    In-game items, categories, attributes, and fling effects.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Evolution" icon="arrow-up-right-dots" href="/reference/evolution">
+    Evolution chains, triggers, and conditions.
   </Card>
-</Columns>
+  <Card title="Berries" icon="leaf" href="/reference/berries">
+    Berry stats, firmness, flavors, and nature effects.
+  </Card>
+  <Card title="Locations" icon="map-location-dot" href="/reference/locations">
+    In-game locations, areas, and encounter data.
+  </Card>
+</CardGroup>
 
-## Need inspiration?
+## Get started in seconds
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Make a request">
+    No setup required. Call any endpoint directly in your browser or terminal:
+    ```bash
+    curl https://pokeapi.co/api/v2/pokemon/pikachu
+    ```
+  </Step>
+  <Step title="Explore the response">
+    Every response is JSON. Look up a Pokémon by name or by its National Pokédex number.
+    ```bash
+    curl https://pokeapi.co/api/v2/pokemon/25
+    ```
+  </Step>
+  <Step title="Paginate through resources">
+    List endpoints return paginated results. Use `limit` and `offset` to page through them.
+    ```bash
+    curl "https://pokeapi.co/api/v2/pokemon?limit=20&offset=0"
+    ```
+  </Step>
+  <Step title="Use a wrapper library">
+    Speed up development with an official wrapper that handles caching automatically.
+    See the [client libraries guide](/guides/wrappers) for options in your language.
+  </Step>
+</Steps>
+
+<Note>
+  PokéAPI is completely free to use. Please review the [fair use policy](/guides/fairuse) to keep the service available for everyone.
+</Note>

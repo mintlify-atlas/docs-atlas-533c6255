@@ -1,0 +1,108 @@
+{
+  "projectType": "api-service",
+  "projectName": "PokéAPI",
+  "projectDescription": "A free, open-source RESTful (and GraphQL) API providing comprehensive Pokémon data from the main game series, covering everything from Pokémon and moves to items, locations, and evolution chains.",
+  "theme": "luma",
+  "primaryColor": "#f7c81b",
+  "lightColor": "#39547f",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "graphql"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/fairuse",
+              "guides/wrappers",
+              "guides/self-hosting"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "reference/overview",
+              "reference/pagination"
+            ]
+          },
+          {
+            "group": "Pokémon",
+            "pages": [
+              "reference/pokemon",
+              "reference/abilities",
+              "reference/evolution",
+              "reference/encounters"
+            ]
+          },
+          {
+            "group": "Moves & Items",
+            "pages": [
+              "reference/moves",
+              "reference/items",
+              "reference/machines"
+            ]
+          },
+          {
+            "group": "Game Data",
+            "pages": [
+              "reference/berries",
+              "reference/contests",
+              "reference/locations",
+              "reference/games"
+            ]
+          },
+          {
+            "group": "Utility",
+            "pages": [
+              "reference/languages"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Free, open-source RESTful API with no authentication required",
+    "Comprehensive Pokémon data across all main-series games",
+    "Beta GraphQL support via Hasura engine",
+    "Over 1 billion requests per month served",
+    "Supports lookup by name or numeric ID",
+    "Paginated list endpoints with limit/offset support",
+    "Multi-language translations for resource names and descriptions",
+    "Official and community wrappers for many languages"
+  ],
+  "publicApiSurface": [
+    "GET /api/v2/pokemon/{id}",
+    "GET /api/v2/pokemon-species/{id}",
+    "GET /api/v2/ability/{id}",
+    "GET /api/v2/move/{id}",
+    "GET /api/v2/item/{id}",
+    "GET /api/v2/evolution-chain/{id}",
+    "GET /api/v2/berry/{id}",
+    "GET /api/v2/location/{id}",
+    "GET /api/v2/generation/{id}",
+    "GET /api/v2/type/{id}",
+    "GET /api/v2/version/{id}",
+    "GET /api/v2/region/{id}",
+    "GET /api/v2/contest-type/{id}",
+    "GET /api/v2/encounter-method/{id}",
+    "GET /api/v2/machine/{id}",
+    "GET /api/v2/stat/{id}",
+    "GET /api/v2/pokemon/{id}/encounters",
+    "POST https://beta.pokeapi.co/graphql/v1beta (GraphQL)"
+  ]
+}

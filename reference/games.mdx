@@ -1,0 +1,388 @@
+---
+title: "Games, Generations, and Versions — PokéAPI Reference"
+description: "REST endpoints for Pokémon game generations, version groups, individual game versions, and Pokédex associations across the main series game history."
+---
+
+The Pokémon main series is organized into generations, each introducing new Pokémon, mechanics, and regions. Within a generation, individual games are grouped into version groups (pairs or sets released together), and each group contains individual versions. This set of endpoints lets you navigate the full game history — from Generation I's Red and Blue through the latest entries — and retrieve the Pokédex variants associated with each game or region.
+
+<Note>
+  Generations, version groups, and versions are distinct concepts. A generation spans a set of games; a version group is a paired release (e.g., `gold-silver`); a version is a single game title (e.g., `gold`).
+</Note>
+
+## Get a generation
+
+A generation represents a major game release era, introducing new Pokémon species, moves, abilities, and types. Retrieve a generation by name or numeric ID.
+
+```bash
+GET /api/v2/generation/{id}
+```
+
+### Path parameters
+
+<ParamField path="id" type="string | number" required>
+  The generation name (e.g., `generation-i`, `generation-iv`) or numeric ID (e.g., `1` for Gen I).
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/generation/1
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "name": "generation-i",
+  "abilities": [],
+  "main_region": {
+    "name": "kanto",
+    "url": "https://pokeapi.co/api/v2/region/1/"
+  },
+  "moves": [
+    { "name": "pound", "url": "https://pokeapi.co/api/v2/move/1/" }
+  ],
+  "names": [
+    {
+      "name": "Generation I",
+      "language": {
+        "name": "en",
+        "url": "https://pokeapi.co/api/v2/language/9/"
+      }
+    }
+  ],
+  "pokemon_species": [
+    { "name": "bulbasaur", "url": "https://pokeapi.co/api/v2/pokemon-species/1/" }
+  ],
+  "types": [
+    { "name": "normal", "url": "https://pokeapi.co/api/v2/type/1/" }
+  ],
+  "version_groups": [
+    { "name": "red-blue", "url": "https://pokeapi.co/api/v2/version-group/1/" },
+    { "name": "yellow", "url": "https://pokeapi.co/api/v2/version-group/2/" }
+  ]
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="number" required>
+  Numeric identifier for this generation.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Hyphenated generation name (e.g., `generation-i`, `generation-vii`).
+</ResponseField>
+
+<ResponseField name="abilities" type="object[]" required>
+  All abilities introduced in this generation. Empty for Generation I (abilities were introduced in Gen III).
+
+  <Expandable title="ability item properties">
+    <ResponseField name="name" type="string">
+      Ability name (e.g., `overgrow`, `blaze`, `torrent`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full ability resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="main_region" type="object" required>
+  The primary region introduced in this generation.
+
+  <Expandable title="properties">
+    <ResponseField name="name" type="string">
+      Region name (e.g., `kanto`, `johto`, `hoenn`, `sinnoh`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full region resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="moves" type="object[]" required>
+  All moves introduced in this generation.
+
+  <Expandable title="move item properties">
+    <ResponseField name="name" type="string">
+      Move name (e.g., `pound`, `water-gun`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full move resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="names" type="object[]" required>
+  Localized display names for this generation.
+
+  <Expandable title="name item properties">
+    <ResponseField name="name" type="string">
+      Display name (e.g., `Generation I`, `Génération I`).
+    </ResponseField>
+    <ResponseField name="language" type="object">
+      Language reference for this name entry.
+
+      <Expandable title="properties">
+        <ResponseField name="name" type="string">Language code (e.g., `en`, `fr`).</ResponseField>
+        <ResponseField name="url" type="string">URL to the full language resource.</ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="pokemon_species" type="object[]" required>
+  All Pokémon species introduced in this generation.
+
+  <Expandable title="species item properties">
+    <ResponseField name="name" type="string">
+      Species name (e.g., `bulbasaur`, `chikorita`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full pokemon-species resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="types" type="object[]" required>
+  All types that exist in or were introduced by this generation.
+
+  <Expandable title="type item properties">
+    <ResponseField name="name" type="string">
+      Type name (e.g., `normal`, `fire`, `water`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full type resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="version_groups" type="object[]" required>
+  All version groups released as part of this generation.
+
+  <Expandable title="version group item properties">
+    <ResponseField name="name" type="string">
+      Version group name (e.g., `red-blue`, `gold-silver`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full version-group resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Get a version group
+
+Version groups represent paired or bundled game releases within the same generation that share largely identical data (same Pokédex, same region, same mechanics).
+
+```bash
+GET /api/v2/version-group/{id}
+```
+
+### Path parameters
+
+<ParamField path="id" type="string | number" required>
+  The version group name (e.g., `red-blue`, `heartgold-soulsilver`) or numeric ID.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/version-group/red-blue
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "name": "red-blue",
+  "order": 1,
+  "generation": {
+    "name": "generation-i",
+    "url": "https://pokeapi.co/api/v2/generation/1/"
+  },
+  "move_learn_methods": [
+    { "name": "level-up", "url": "https://pokeapi.co/api/v2/move-learn-method/1/" },
+    { "name": "machine", "url": "https://pokeapi.co/api/v2/move-learn-method/4/" }
+  ],
+  "pokedexes": [
+    { "name": "kanto", "url": "https://pokeapi.co/api/v2/pokedex/2/" }
+  ],
+  "regions": [
+    { "name": "kanto", "url": "https://pokeapi.co/api/v2/region/1/" }
+  ],
+  "versions": [
+    { "name": "red", "url": "https://pokeapi.co/api/v2/version/1/" },
+    { "name": "blue", "url": "https://pokeapi.co/api/v2/version/2/" }
+  ]
+}
+```
+
+<Tip>
+  Use `order` to sort version groups chronologically. This is particularly useful when building timelines or showing move learnset history across game releases.
+</Tip>
+
+---
+
+## Get a version
+
+Individual game versions are the specific titles within a version group — for example, `red` and `blue` within the `red-blue` version group.
+
+```bash
+GET /api/v2/version/{id}
+```
+
+### Path parameters
+
+<ParamField path="id" type="string | number" required>
+  The version name (e.g., `red`, `crystal`, `emerald`, `black`) or numeric ID.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/version/red
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "name": "red",
+  "names": [
+    {
+      "name": "Red",
+      "language": {
+        "name": "en",
+        "url": "https://pokeapi.co/api/v2/language/9/"
+      }
+    },
+    {
+      "name": "Rouge",
+      "language": {
+        "name": "fr",
+        "url": "https://pokeapi.co/api/v2/language/5/"
+      }
+    }
+  ],
+  "version_group": {
+    "name": "red-blue",
+    "url": "https://pokeapi.co/api/v2/version-group/1/"
+  }
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="number" required>
+  Numeric identifier for this game version.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Lowercase version name as used in the API (e.g., `red`, `gold`, `platinum`, `sword`).
+</ResponseField>
+
+<ResponseField name="names" type="object[]" required>
+  Localized display names for this game version.
+
+  <Expandable title="name item properties">
+    <ResponseField name="name" type="string">
+      Localized game title (e.g., `Red`, `Rouge`, `Rojo`).
+    </ResponseField>
+    <ResponseField name="language" type="object">
+      Language reference for this name entry.
+
+      <Expandable title="properties">
+        <ResponseField name="name" type="string">Language code (e.g., `en`, `fr`, `es`).</ResponseField>
+        <ResponseField name="url" type="string">URL to the full language resource.</ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="version_group" type="object" required>
+  The version group this game belongs to.
+
+  <Expandable title="properties">
+    <ResponseField name="name" type="string">
+      Version group name (e.g., `red-blue`, `diamond-pearl`).
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      URL to the full version-group resource.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Get a Pokédex
+
+Pokédexes are the regional or special catalogues of Pokémon species. Different games and regions use different Pokédex numbering schemes. For example, the national Pokédex numbers all species sequentially, while the Kanto Pokédex only includes the original 151.
+
+```bash
+GET /api/v2/pokedex/{id}
+```
+
+### Path parameters
+
+<ParamField path="id" type="string | number" required>
+  The Pokédex name (e.g., `national`, `kanto`, `kalos-central`) or numeric ID.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/pokedex/national
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "name": "national",
+  "is_main_series": true,
+  "descriptions": [
+    {
+      "description": "Pokedex with all the pokemon in it",
+      "language": {
+        "name": "en",
+        "url": "https://pokeapi.co/api/v2/language/9/"
+      }
+    }
+  ],
+  "names": [
+    {
+      "name": "National Dex",
+      "language": {
+        "name": "en",
+        "url": "https://pokeapi.co/api/v2/language/9/"
+      }
+    }
+  ],
+  "pokemon_entries": [
+    {
+      "entry_number": 1,
+      "pokemon_species": {
+        "name": "bulbasaur",
+        "url": "https://pokeapi.co/api/v2/pokemon-species/1/"
+      }
+    }
+  ],
+  "region": {
+    "name": "kanto",
+    "url": "https://pokeapi.co/api/v2/region/1/"
+  },
+  "version_groups": [
+    { "name": "red-blue", "url": "https://pokeapi.co/api/v2/version-group/1/" }
+  ]
+}
+```
+
+<Note>
+  The national Pokédex (`id: 1`) contains every species across all generations. Regional Pokédexes like `kanto` or `alola` contain only the species available in those games, with their own regional entry numbers.
+</Note>

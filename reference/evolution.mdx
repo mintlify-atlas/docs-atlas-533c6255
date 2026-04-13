@@ -1,0 +1,253 @@
+---
+title: "Evolution Chains and Triggers — PokéAPI Reference"
+description: "REST endpoints for Pokémon evolution chains and triggers. Traverse the full family tree with conditions like level-up, trade, item use, and friendship."
+---
+
+Evolution chains represent the full branching family tree of a Pokémon species — from its base form through every possible evolution path. Each node in the tree is a `ChainLink` object containing the species at that stage, any conditions required to evolve, and an array of `evolves_to` links pointing to the next stages. Evolution triggers describe the mechanism that causes the evolution to happen, such as leveling up, trading, or using an item.
+
+<Note>
+  Evolution chain IDs do not map 1:1 to Pokémon or species IDs. Use the `evolution_chain` URL embedded in a species response to find the correct chain for a given Pokémon.
+</Note>
+
+---
+
+## GET /api/v2/evolution-chain/\{id\}
+
+Returns the full evolution chain for a Pokémon family, starting from the base species and branching through all possible evolved forms.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  Numeric ID of the evolution chain. For example, `1` returns the Bulbasaur chain (Bulbasaur → Ivysaur → Venusaur).
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/evolution-chain/1
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "baby_trigger_item": null,
+  "chain": {
+    "is_baby": false,
+    "species": { "name": "bulbasaur", "url": "https://pokeapi.co/api/v2/pokemon-species/1/" },
+    "evolution_details": [],
+    "evolves_to": [
+      {
+        "is_baby": false,
+        "species": { "name": "ivysaur", "url": "https://pokeapi.co/api/v2/pokemon-species/2/" },
+        "evolution_details": [
+          {
+            "trigger": { "name": "level-up", "url": "https://pokeapi.co/api/v2/evolution-trigger/1/" },
+            "min_level": 16,
+            "item": null,
+            "held_item": null,
+            "known_move": null,
+            "min_happiness": null,
+            "time_of_day": "",
+            "trade_species": null,
+            "needs_overworld_rain": false,
+            "turn_upside_down": false
+          }
+        ],
+        "evolves_to": [
+          {
+            "is_baby": false,
+            "species": { "name": "venusaur", "url": "https://pokeapi.co/api/v2/pokemon-species/3/" },
+            "evolution_details": [
+              {
+                "trigger": { "name": "level-up", "url": "https://pokeapi.co/api/v2/evolution-trigger/1/" },
+                "min_level": 32,
+                "item": null
+              }
+            ],
+            "evolves_to": []
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="integer" required>
+  The numeric identifier for this evolution chain.
+</ResponseField>
+
+<ResponseField name="baby_trigger_item" type="object | null">
+  The item that must be held by the parent during breeding to produce a baby Pokémon at the start of this chain. `null` if no baby trigger item applies.
+</ResponseField>
+
+<ResponseField name="chain" type="object" required>
+  The base-form ChainLink — the root node of the evolution tree.
+
+  <Expandable title="ChainLink properties" defaultOpen={true}>
+    <ResponseField name="is_baby" type="boolean">
+      Whether this species is a baby Pokémon. Baby Pokémon are pre-evolutions introduced in later generations.
+    </ResponseField>
+    <ResponseField name="species" type="object">
+      Named API resource reference for the Pokémon species at this stage of the chain.
+    </ResponseField>
+    <ResponseField name="evolution_details" type="array">
+      The conditions that must be met to evolve *into* this stage from the previous one. Empty for the base form.
+
+      <Expandable title="evolution detail properties">
+        <ResponseField name="trigger" type="object">
+          Named API resource reference for the evolution trigger (e.g., `level-up`, `trade`, `use-item`).
+        </ResponseField>
+        <ResponseField name="min_level" type="integer | null">
+          The minimum level the Pokémon must reach, or `null` if level is not a condition.
+        </ResponseField>
+        <ResponseField name="item" type="object | null">
+          The item that must be used to trigger this evolution (e.g., a Thunder Stone), or `null`.
+        </ResponseField>
+        <ResponseField name="held_item" type="object | null">
+          The item the Pokémon must be holding when traded, or `null`.
+        </ResponseField>
+        <ResponseField name="known_move" type="object | null">
+          A move the Pokémon must know to evolve, or `null`.
+        </ResponseField>
+        <ResponseField name="min_happiness" type="integer | null">
+          The minimum friendship/happiness value required, or `null`.
+        </ResponseField>
+        <ResponseField name="time_of_day" type="string">
+          The required time of day: `""` (any), `"day"`, or `"night"`.
+        </ResponseField>
+        <ResponseField name="trade_species" type="object | null">
+          The specific Pokémon species that must be traded for this one to trigger evolution, or `null`.
+        </ResponseField>
+        <ResponseField name="needs_overworld_rain" type="boolean">
+          Whether it must be raining in the overworld for the evolution to occur.
+        </ResponseField>
+        <ResponseField name="turn_upside_down" type="boolean">
+          Whether the player must hold the device upside down (applies to Inkay → Malamar).
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    <ResponseField name="evolves_to" type="array">
+      An array of ChainLink objects representing each possible next evolution. Empty when this is a final form. Chains with branching evolutions (e.g., Eevee) have multiple entries here.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Common evolution triggers
+
+The four most frequently encountered triggers are:
+
+| Trigger | Description |
+| ------- | ----------- |
+| `level-up` | Pokémon reaches a minimum level, sometimes with additional conditions such as time of day, held item, or known move |
+| `trade` | Pokémon is traded to another player, optionally while holding a specific item or being traded for a specific species |
+| `use-item` | A specific evolution item (Fire Stone, Water Stone, etc.) is used on the Pokémon |
+| `shed` | Nincada evolves into Ninjask at level 20; if the player has an empty party slot and a Poké Ball, a Shedinja also appears |
+
+---
+
+## GET /api/v2/evolution-trigger/\{id\}
+
+Returns a named evolution trigger with its multi-language names and a list of all evolution details that use it.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  Name or numeric ID of the evolution trigger. For example, `level-up` or `1`.
+</ParamField>
+
+### Example request
+
+```bash
+curl https://pokeapi.co/api/v2/evolution-trigger/level-up
+```
+
+### Example response
+
+```json
+{
+  "id": 1,
+  "name": "level-up",
+  "names": [
+    {
+      "name": "Level up",
+      "language": { "name": "en", "url": "https://pokeapi.co/api/v2/language/9/" }
+    }
+  ],
+  "pokemon_species": [
+    { "name": "ivysaur",  "url": "https://pokeapi.co/api/v2/pokemon-species/2/" },
+    { "name": "venusaur", "url": "https://pokeapi.co/api/v2/pokemon-species/3/" }
+  ]
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="integer" required>
+  The numeric identifier for this evolution trigger.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  The canonical name of this trigger (e.g., `level-up`, `trade`, `use-item`, `shed`).
+</ResponseField>
+
+<ResponseField name="names" type="array">
+  Localized names of this trigger across supported languages.
+
+  <Expandable title="name entry properties">
+    <ResponseField name="name" type="string">
+      The localized name string.
+    </ResponseField>
+    <ResponseField name="language" type="object">
+      Named API resource reference for the language.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="pokemon_species" type="array">
+  All Pokémon species that evolve via this trigger.
+</ResponseField>
+
+---
+
+## Traversing a chain in JavaScript
+
+Because `evolves_to` is a recursive array of ChainLink objects, a simple recursive function handles both linear and branching chains:
+
+```javascript
+async function getEvolutionChain(chainId) {
+  const response = await fetch(`https://pokeapi.co/api/v2/evolution-chain/${chainId}`);
+  const data = await response.json();
+
+  function printChain(link, depth = 0) {
+    const indent = '  '.repeat(depth);
+    console.log(`${indent}${link.species.name}`);
+    for (const next of link.evolves_to) {
+      printChain(next, depth + 1);
+    }
+  }
+
+  printChain(data.chain);
+}
+
+getEvolutionChain(67);
+// eevee
+//   vaporeon
+//   jolteon
+//   flareon
+//   espeon
+//   umbreon
+//   leafeon
+//   glaceon
+//   sylveon
+```
+
+<Tip>
+  To find the evolution chain for a specific Pokémon, fetch `/api/v2/pokemon-species/{id}` first and follow the `evolution_chain.url` field in the response rather than guessing the chain ID.
+</Tip>

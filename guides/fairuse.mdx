@@ -1,0 +1,64 @@
+---
+title: "PokéAPI Fair Use Policy: Guidelines for Responsible Use"
+description: "PokéAPI is free and open for everyone. Follow these guidelines to keep the service available, cache responses locally, and avoid hammering the API."
+---
+
+PokéAPI is a free, community-maintained service that handles over 1 billion requests every month. Because it runs on donated infrastructure with no rate-limit enforcement, responsible usage by every developer is what keeps it free and available for everyone. If you build something with PokéAPI — a learning project, a Pokédex app, or a production tool — please follow the guidelines below.
+
+## Guidelines for responsible use
+
+### Cache responses locally
+
+The single most impactful thing you can do is cache API responses on your end. Pokémon data rarely changes between releases. Once you have fetched `/api/v2/pokemon/pikachu`, there is no reason to fetch it again on every page load or every application start.
+
+<Tip>
+  All official wrappers listed in [Client libraries](/guides/wrappers) include automatic caching. Using one is the easiest way to comply with this guideline without writing any extra code.
+</Tip>
+
+Store responses in a local database, a file cache, or your platform's memory cache. Good approaches include:
+
+- **In-memory cache** — fastest option for short-lived processes or single sessions
+- **File cache** — persist data between process restarts without a database
+- **Local database** — ideal if you need to query across multiple resources
+
+### Avoid excessive or automated polling
+
+Do not write code that repeatedly hits the API in a tight loop, polls for changes, or fans out hundreds of concurrent requests on startup. Fetch what you need, cache it, and reuse the cached copy.
+
+<Warning>
+  Sending large volumes of requests in a short window degrades the service for everyone. Scripts that scrape the entire API without caching or throttling are the primary cause of elevated load on the servers.
+</Warning>
+
+If you need a full local copy of the data — for offline use, a mirror, or a data analysis project — consider using the [pokeapi/api-data](https://github.com/PokeAPI/api-data) repository, which contains pre-built static JSON files for every endpoint.
+
+### Respect the service's community nature
+
+PokéAPI has no SLA and no dedicated support staff. It is maintained by volunteers in their spare time. Please:
+
+- Do not rely on it as the sole data source for critical production systems without a fallback
+- Report bugs and data issues via [GitHub Issues](https://github.com/PokeAPI/pokeapi/issues) rather than expecting immediate fixes
+- Consider [self-hosting](/guides/self-hosting) if your application's traffic is unusually high
+
+## Known behavior and limits
+
+- **No authentication** — all endpoints are publicly accessible with no API key
+- **No enforced rate limits** — the API does not return `429 Too Many Requests`, but excessive traffic will be noticed
+- **Eventual consistency** — data updates lag slightly behind official game releases while contributors update the dataset
+- **Response time** — median latency is low, but may vary under high global load; build with timeouts in your client
+
+<Note>
+  There is currently no published numeric rate limit. This is intentional — PokéAPI trusts developers to self-regulate. That trust depends on everyone caching responses and keeping request rates reasonable.
+</Note>
+
+## Support the project
+
+PokéAPI is free to use, but not free to run. Server costs are covered entirely by backers on [OpenCollective](https://opencollective.com/pokeapi). If PokéAPI powers something you ship — a tutorial, an app, a course, or a game — consider becoming a backer to help keep the lights on.
+
+<CardGroup cols={2}>
+  <Card title="Become a backer" icon="heart" href="https://opencollective.com/pokeapi#backer">
+    Support PokéAPI on OpenCollective to help cover server and infrastructure costs.
+  </Card>
+  <Card title="Self-hosting" icon="server" href="/guides/self-hosting">
+    Run your own PokéAPI instance for local development, testing, or high-volume use cases.
+  </Card>
+</CardGroup>
